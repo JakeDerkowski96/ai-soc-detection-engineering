@@ -1,0 +1,89 @@
+# Build and deploy the lab dashboard to GitHub Pages.
+#
+# Runs on pushes to main that change anything the dashboard reads, every six hours
+# (to refresh the Jira tuning queue), and on demand.
+#
+# Jira (optional): set repository secrets JIRA_EMAIL and JIRA_API_TOKEN and
+# repository variables JIRA_BASE_URL and JIRA_JQL. Without JIRA_JQL the site shows
+# clearly labelled sample data. Use a read-only token scoped to Browse projects.
+#
+# Visibility: GitHub Pages sites are public even for private repositories unless
+# your plan supports private Pages. Tenant names are aliased by default
+# (JIRA_REDACT_TENANTS=true); review what you publish. See docs/decisions/0005.
+#
+# One-time setup: Settings > Pages > Source = "GitHub Actions".
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "queues/**"
+      - "detections/**"
+      - "lab/**"
+      - "docs/**"
+      - "schemas/**"
+      - "scripts/**"
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/setup-python@v5 # TODO(pin)
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - name: Sync Jira tuning queue (skips cleanly when not configured)
+        env:
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+          JIRA_JQL: ${{ vars.JIRA_JQL }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          JIRA_ALIAS_SALT: ${{ secrets.JIRA_ALIAS_SALT }}
+          JIRA_REDACT_TENANTS: ${{ vars.JIRA_REDACT_TENANTS || 'true' }}
+        run: python scripts/sync_jira.py --out build/data/tuning-queue.json
+      - name: Build site
+        run: python scripts/build_site_data.py --out build/site --data-dir build/data
+      - name: Summary
+        run: |
+          {
+            echo "## Dashboard build"
+            echo ""
+            echo "| Data | Source |"
+            echo "|---|---|"
+            echo "| Tuning queue | $(jq -r .source build/site/data/tuning-queue.json) |"
+            echo "| New detections | $(jq '.items | length' build/site/data/new-detections.json) item(s) |"
+            echo "| Validation reports | $(jq '.reports | length' build/site/data/validation-runs.json) |"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/configure-pages@v5 # TODO(pin)
+      - uses: actions/upload-pages-artifact@v3 # TODO(pin)
+        with:
+          path: build/site
+
+  deploy:
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4 # TODO(pin)

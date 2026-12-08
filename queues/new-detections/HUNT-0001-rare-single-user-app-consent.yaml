@@ -1,0 +1,34 @@
+id: HUNT-0001
+title: Rare application consent granted by a single user
+description: >
+  Hunt for applications that only one user has ever consented to. Illicit
+  consent grants usually start as a lone consent before an attacker widens use.
+hypothesis: >
+  An attacker who phishes one user into granting consent to a malicious app
+  produces a consent event for an application no one else has ever consented to.
+priority: high
+status: new
+source: threat-intel
+mitre:
+  tactics: [InitialAccess, Persistence]
+  techniques: [T1528, T1098.003]
+targeted_events:
+  - table: AuditLogs
+    description: Entra ID consent operations.
+    key_fields: [OperationName, InitiatedBy, TargetResources]
+suggested_query: |
+  AuditLogs
+  | where TimeGenerated > ago(7d)
+  | where OperationName == "Consent to application"
+  | extend Actor = tostring(InitiatedBy.user.userPrincipalName),
+           AppName = tostring(TargetResources[0].displayName)
+  | summarize Consents = count(), Actors = dcount(Actor), FirstSeen = min(TimeGenerated) by AppName
+  | where Actors == 1
+considerations:
+  - Tenants that allow user consent differ widely; baseline volume per tenant before alerting.
+  - Admin-consent flows use a different OperationName and need a separate branch.
+  - Legitimate new line-of-business apps will appear here; plan an allowlist watchlist per tenant.
+  - Needs AuditLogs ingestion enabled in every target workspace (check the applicability matrix).
+requested_tenants: []
+created: "2026-12-07"
+submitted_by: human

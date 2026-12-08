@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/tuning-item.schema.json",
+  "title": "Tuning queue item (sanitized Jira work item)",
+  "description": "Allowlisted fields copied from a Jira work item for the Pages dashboard. Descriptions, comments and attachments are never copied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["key", "summary", "status", "status_category", "priority", "tenants", "created", "updated", "url"],
+  "properties": {
+    "key": { "type": "string" },
+    "summary": { "type": "string" },
+    "status": { "type": "string" },
+    "status_category": { "enum": ["todo", "in_progress", "done"] },
+    "priority": { "type": "string" },
+    "detection_id": { "type": ["string", "null"], "pattern": "^DET-[0-9]{4}$" },
+    "tenants": { "type": "array", "items": { "type": "string" } },
+    "assignee": { "type": ["string", "null"] },
+    "labels": { "type": "array", "items": { "type": "string" } },
+    "created": { "type": "string" },
+    "updated": { "type": "string" },
+    "url": { "type": "string" }
+  }
+}

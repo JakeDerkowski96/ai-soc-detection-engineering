@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/scenario.schema.json",
+  "title": "Validation scenario",
+  "description": "Synthetic activity plus expected detection outcomes. Authored by the DV agent (kind=generated) or a human (kind=golden). Never authored by the TD agent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario_id", "title", "version", "kind", "authored_by", "target_detections", "steps", "expectations"],
+  "properties": {
+    "scenario_id": { "type": "string", "pattern": "^SCN-[A-Z0-9-]+$" },
+    "title": { "type": "string", "minLength": 8 },
+    "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "kind": { "enum": ["golden", "generated"] },
+    "authored_by": { "enum": ["human", "dv-agent"] },
+    "description": { "type": "string" },
+    "techniques": { "type": "array", "items": { "type": "string", "pattern": "^T[0-9]{4}(\\.[0-9]{3})?$" } },
+    "target_detections": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^DET-[0-9]{4}$" } },
+    "tags": { "type": "array", "items": { "type": "string" } },
+    "seed": { "type": "integer", "default": 0 },
+    "ingestion_wait": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeout_seconds": { "type": "integer", "minimum": 30, "maximum": 3600 },
+        "poll_interval_seconds": { "type": "integer", "minimum": 5, "maximum": 300 }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "role", "table", "count", "fields"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "role": { "enum": ["baseline", "attack", "noise", "evasion"] },
+          "table": { "type": "string", "description": "Logical table name, e.g. SigninLogs. Mapped to the sandbox table by the catalog." },
+          "start_offset_seconds": { "type": "integer", "maximum": 0, "default": -1800 },
+          "count": { "type": "integer", "minimum": 1 },
+          "interval_seconds": { "type": "integer", "minimum": 0, "default": 0 },
+          "jitter_seconds": { "type": "integer", "minimum": 0, "default": 0 },
+          "fields": {
+            "type": "object",
+            "description": "Column values. Strings may contain {i} and {run_id}. A list value is cycled by event index."
+          }
+        }
+      }
+    },
+    "expectations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["detection_id", "expect"],
+        "properties": {
+          "detection_id": { "type": "string", "pattern": "^DET-[0-9]{4}$" },
+          "expect": { "enum": ["fire", "no_fire"] },
+          "min_results": { "type": "integer", "minimum": 1, "default": 1 },
+          "max_results": { "type": "integer", "minimum": 0, "default": 0 },
+          "expected_values": {
+            "type": "object",
+            "description": "Column -> value that must appear in at least one result row (fire only)."
+          },
+          "rationale": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "source": "sample",
+  "generated_at": "2026-12-07T00:00:00Z",
+  "items": [
+    {
+      "key": "SAMPLE-101",
+      "summary": "DET-0001 noisy for tenants behind shared NAT",
+      "status": "To Do",
+      "status_category": "todo",
+      "priority": "High",
+      "detection_id": "DET-0001",
+      "tenants": ["tenant-a1b2", "tenant-c3d4"],
+      "assignee": null,
+      "labels": ["detection-tuning", "false-positive"],
+      "created": "2026-12-01T09:00:00.000+0000",
+      "updated": "2026-12-05T16:20:00.000+0000",
+      "url": "https://example.invalid/browse/SAMPLE-101"
+    },
+    {
+      "key": "SAMPLE-102",
+      "summary": "Raise failedUserThreshold override for one tenant class",
+      "status": "In Progress",
+      "status_category": "in_progress",
+      "priority": "Medium",
+      "detection_id": "DET-0001",
+      "tenants": ["tenant-c3d4"],
+      "assignee": "TD agent",
+      "labels": ["detection-tuning", "override"],
+      "created": "2026-12-02T11:30:00.000+0000",
+      "updated": "2026-12-06T08:05:00.000+0000",
+      "url": "https://example.invalid/browse/SAMPLE-102"
+    },
+    {
+      "key": "SAMPLE-103",
+      "summary": "Regression-validate DET-0001 after threshold change",
+      "status": "In Review",
+      "status_category": "in_progress",
+      "priority": "Medium",
+      "detection_id": "DET-0001",
+      "tenants": [],
+      "assignee": "DV agent",
+      "labels": ["detection-tuning", "validation"],
+      "created": "2026-12-03T14:00:00.000+0000",
+      "updated": "2026-12-06T17:45:00.000+0000",
+      "url": "https://example.invalid/browse/SAMPLE-103"
+    },
+    {
+      "key": "SAMPLE-098",
+      "summary": "Add allowlist watchlist for scanner IP ranges",
+      "status": "Done",
+      "status_category": "done",
+      "priority": "Low",
+      "detection_id": null,
+      "tenants": ["tenant-a1b2"],
+      "assignee": "Analyst",
+      "labels": ["detection-tuning"],
+      "created": "2026-11-20T10:00:00.000+0000",
+      "updated": "2026-12-04T12:00:00.000+0000",
+      "url": "https://example.invalid/browse/SAMPLE-098"
+    }
+  ]
+}

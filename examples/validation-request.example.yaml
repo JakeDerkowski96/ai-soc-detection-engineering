@@ -1,0 +1,27 @@
+# Example validation request: what the TD agent hands the DV agent.
+# It states intent and claims only. There is deliberately no field for test data:
+# the DV agent designs the scenarios itself (docs/agents/interaction-protocol.md).
+request_id: VREQ-DET-0001-01
+detection_id: DET-0001
+detection_version: 0.1.0
+# Quote git_ref: an all-digit SHA prefix would otherwise parse as a YAML integer.
+git_ref: "0000000"
+submitted_by: td-agent
+intent: >
+  Alert when one source IP fails authentication against many distinct accounts
+  and then succeeds, indicating a password spray that landed.
+expected_behaviors:
+  - Fires on the attacker IP and the account that succeeded after the failures.
+  - Does not fire when fewer distinct accounts fail than failedUserThreshold.
+  - Does not fire when the success precedes all failures.
+known_limitations:
+  - Slow sprays spread across more than the lookback window are not detected.
+  - IPv6 rotation by the attacker defeats the per-IP grouping.
+evasion_considerations:
+  - Attacker paces attempts just under the threshold.
+  - Attacker succeeds from a different IP than the failures.
+required_tables:
+  - SigninLogs
+tenancy_scope: []
+assurance: standard
+iteration: 1

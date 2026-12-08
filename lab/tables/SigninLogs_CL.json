@@ -1,0 +1,22 @@
+{
+  "logical_table": "SigninLogs",
+  "name": "SigninLogs_CL",
+  "description": "Sandbox stand-in for the Entra ID SigninLogs table (subset of columns). Custom table because SigninLogs does not accept direct ingestion.",
+  "columns": [
+    { "name": "TimeGenerated", "type": "datetime" },
+    { "name": "UserPrincipalName", "type": "string" },
+    { "name": "UserId", "type": "string" },
+    { "name": "IPAddress", "type": "string" },
+    { "name": "ResultType", "type": "string" },
+    { "name": "ResultDescription", "type": "string" },
+    { "name": "AppDisplayName", "type": "string" },
+    { "name": "ClientAppUsed", "type": "string" },
+    { "name": "Location", "type": "string" },
+    { "name": "UserAgent", "type": "string" },
+    { "name": "ConditionalAccessStatus", "type": "string" },
+    { "name": "LabRunId", "type": "string" },
+    { "name": "LabScenarioId", "type": "string" },
+    { "name": "LabStepId", "type": "string" },
+    { "name": "LabRole", "type": "string" }
+  ]
+}

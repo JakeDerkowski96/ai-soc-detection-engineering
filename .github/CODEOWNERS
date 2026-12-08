@@ -1,0 +1,21 @@
+# Replace @OWNER with your GitHub handle or team. Until the TD/DV agents have
+# their own bot identities, every path routes to the human owner; the split
+# below documents the intended separation of duties so it only needs handles
+# swapped in later.
+
+*                        @OWNER
+
+# TD agent domain: detection content (human review still required to merge)
+/detections/             @OWNER
+
+# DV agent domain: generated scenarios and validation reports
+/lab/scenarios/generated/  @OWNER
+/lab/reports/              @OWNER
+
+# Human-only: golden scenarios, contracts, standards, infra, pipelines
+/lab/scenarios/golden/   @OWNER
+/schemas/                @OWNER
+/docs/standards/         @OWNER
+/docs/governance/        @OWNER
+/infra/                  @OWNER
+/.github/                @OWNER

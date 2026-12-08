@@ -1,0 +1,33 @@
+# Annotated scenario: every field explained. Copy from docs/templates/ for real work.
+# Real scenarios live in lab/scenarios/golden/ (human-authored) or
+# lab/scenarios/generated/ (DV agent). This file is documentation only.
+scenario_id: SCN-EXAMPLE-ANNOTATED # SCN- prefix, uppercase letters, digits, hyphens
+title: Annotated example scenario
+version: 1.0.0
+kind: generated # golden = human-authored anchor; generated = DV agent
+authored_by: dv-agent # human | dv-agent. The TD agent never authors scenarios.
+description: >
+  Why this scenario exists and what behaviour it exercises.
+techniques: [T1110.003]
+target_detections: [DET-0001] # every listed detection must have an expectation below
+seed: 0 # makes jitter deterministic so failures reproduce exactly
+ingestion_wait:
+  timeout_seconds: 600 # Log Analytics ingestion is asynchronous; wait before querying
+  poll_interval_seconds: 30
+steps:
+  - id: example-step # lowercase kebab-case; unique within the scenario
+    role: attack # baseline | attack | noise | evasion
+    table: SigninLogs # LOGICAL table name; mapped to the sandbox table by lab/tables
+    start_offset_seconds: -1200 # negative = in the past, relative to run time
+    count: 5
+    interval_seconds: 30 # spacing between events
+    jitter_seconds: 5 # up to +5s per event (seeded)
+    fields:
+      UserPrincipalName: "user{i}@contoso.test" # {i} = event index, {run_id} = run ID
+      IPAddress: ["203.0.113.10", "203.0.113.11"] # lists cycle by event index
+      ResultType: "50126"
+expectations:
+  - detection_id: DET-0001
+    expect: no_fire # fire | no_fire
+    max_results: 0 # no_fire: allowed rows (default 0)
+    rationale: Five failing users is below the threshold of ten.

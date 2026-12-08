@@ -1,0 +1,65 @@
+# What-if for sandbox infrastructure on every PR that touches infra/ or the table
+# catalog. A human reads the result before apply (infra-deploy.yml).
+#
+# Public-repo caution: a full what-if lists resource names and IDs. It is written to
+# the run summary ONLY when the repository is private; otherwise just change counts.
+#
+# Required permissions of the OIDC principal: Reader on the sandbox resource group
+# is sufficient for what-if; see infra/README.md. Environment variables (not
+# committed): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# LAB_RESOURCE_GROUP, LAB_INGEST_PRINCIPAL_ID.
+name: infra-whatif
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "lab/tables/**"
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-whatif-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  whatif:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: lab-sandbox
+    env:
+      LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
+    steps:
+      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: azure/login@v2 # TODO(pin)
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if
+        env:
+          RG: ${{ vars.LAB_RESOURCE_GROUP }}
+          IS_PRIVATE: ${{ github.event.repository.private }}
+        run: |
+          set -euo pipefail
+          az deployment group what-if --resource-group "$RG" \
+            --parameters infra/parameters/sandbox.bicepparam \
+            --no-pretty-print --result-format ResourceIdOnly > whatif.json
+          counts=$(jq -r '[.changes[].changeType] | group_by(.) | map("\(.[0]): \(length)") | join(", ")' whatif.json)
+          {
+            echo "## Infrastructure what-if"
+            echo ""
+            echo "Changes: ${counts:-none}"
+            if [ "$IS_PRIVATE" = "true" ]; then
+              echo ""
+              echo '```json'
+              jq '.changes' whatif.json
+              echo '```'
+            else
+              echo ""
+              echo "_Full output omitted because this repository is public. Run the what-if locally to review resource details._"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

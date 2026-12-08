@@ -1,0 +1,135 @@
+# Detection validation gate: runs every scenario that targets a changed detection
+# against the SANDBOX workspace and fails the PR unless the verdict is "pass".
+#
+# What runs here is the deterministic runner (sentinel-lab). The DV agent authors
+# scenarios and interprets reports in its own PRs/commits; this gate only executes
+# them. See docs/agents/interaction-protocol.md.
+#
+# Credentials: none stored. azure/login uses OIDC federation to an Entra app whose
+# object ID has Monitoring Metrics Publisher (lab DCR) and Log Analytics Reader (lab
+# workspace) only. Configure the `lab-sandbox` environment with required reviewers
+# and these environment VARIABLES (not committed anywhere): AZURE_CLIENT_ID,
+# AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, LAB_SANDBOX_WORKSPACE_IDS, LAB_WORKSPACE_ID,
+# LAB_DCE_ENDPOINT, LAB_DCR_IMMUTABLE_ID.
+#
+# Limitation: environment variables are not exposed to PRs from forks, so this gate
+# only works for branches in this repository (which is the intended workflow).
+name: lab-validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "detections/**"
+      - "lab/scenarios/**"
+      - "lab/tables/**"
+      - "src/**"
+  workflow_dispatch:
+    inputs:
+      detection:
+        description: "Detection file to validate (leave empty to validate all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for azure/login
+
+# One sandbox, one run at a time: concurrent runs would interleave ingestion waits.
+concurrency:
+  group: lab-sandbox
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: validate detections in the sandbox
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    environment: lab-sandbox
+    env:
+      LAB_SANDBOX_WORKSPACE_IDS: ${{ vars.LAB_SANDBOX_WORKSPACE_IDS }}
+      LAB_WORKSPACE_ID: ${{ vars.LAB_WORKSPACE_ID }}
+      LAB_DCE_ENDPOINT: ${{ vars.LAB_DCE_ENDPOINT }}
+      LAB_DCR_IMMUTABLE_ID: ${{ vars.LAB_DCR_IMMUTABLE_ID }}
+    steps:
+      - uses: actions/checkout@v4 # TODO(pin)
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5 # TODO(pin)
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - uses: azure/login@v2 # TODO(pin)
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Select detections
+        id: select
+        env:
+          INPUT_DETECTION: ${{ inputs.detection }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_DETECTION:-}" ]; then
+            printf '%s\n' "$INPUT_DETECTION" > selected.txt
+          elif [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
+            git diff --name-only "origin/${BASE_REF}...HEAD" -- 'detections/**/*.yaml' > selected.txt || true
+          fi
+          # No detection changed (e.g. only a scenario or the runner changed): re-validate
+          # everything, because a changed test can change any detection's verdict.
+          if [ ! -s selected.txt ]; then
+            find detections -name '*.yaml' | sort > selected.txt
+          fi
+          echo "Detections to validate:" && cat selected.txt
+
+      - name: Run lab validation
+        run: |
+          set +e
+          failures=0
+          while IFS= read -r detection; do
+            echo "::group::${detection}"
+            sentinel-lab validate-detection \
+              --detection "$detection" \
+              --scenarios-dir lab/scenarios \
+              --report-dir lab/reports/validation \
+              --git-ref "${GITHUB_SHA}" --verbose
+            rc=$?
+            echo "::endgroup::"
+            if [ "$rc" -ne 0 ]; then failures=$((failures + 1)); fi
+          done < selected.txt
+          echo "Detections with a non-pass verdict: ${failures}"
+          [ "$failures" -eq 0 ]
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4 # TODO(pin)
+        with:
+          name: validation-reports
+          path: lab/reports/validation/
+          if-no-files-found: ignore
+
+  notify:
+    name: notify on failure
+    runs-on: ubuntu-latest
+    needs: [validate]
+    if: always() && needs.validate.result == 'failure'
+    timeout-minutes: 5
+    env:
+      TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+    steps:
+      - name: Post to Teams (skipped when no webhook is configured)
+        env:
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then echo "No webhook configured."; exit 0; fi
+          payload=$(jq -n --arg t "[FAILED] lab-validation - ${REPO} - ${BRANCH}" --arg u "$RUN_URL" \
+            '{type:"message",attachments:[{contentType:"application/vnd.microsoft.card.adaptive",content:{
+              "$schema":"http://adaptivecards.io/schemas/adaptive-card.json",type:"AdaptiveCard",version:"1.4",
+              body:[{type:"TextBlock",text:$t,weight:"Bolder",color:"Attention",wrap:true}],
+              actions:[{type:"Action.OpenUrl",title:"Open run",url:$u}]}}]}')
+          curl --fail-with-body -sS -H "Content-Type: application/json" -d "$payload" "$TEAMS_WEBHOOK_URL"

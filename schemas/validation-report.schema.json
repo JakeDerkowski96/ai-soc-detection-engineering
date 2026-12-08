@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/validation-report.schema.json",
+  "title": "Validation report (DV -> TD / humans)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["report_id", "detection_id", "detection_version", "git_ref", "generated_at", "generated_by", "verdict", "assurance", "summary", "scenario_results", "coverage"],
+  "properties": {
+    "report_id": { "type": "string", "pattern": "^VR-DET-[0-9]{4}-[0-9]{8}T[0-9]{6}Z$" },
+    "request_id": { "type": "string" },
+    "detection_id": { "type": "string", "pattern": "^DET-[0-9]{4}$" },
+    "detection_version": { "type": "string" },
+    "git_ref": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "generated_by": { "enum": ["sentinel-lab", "dv-agent"] },
+    "verdict": { "enum": ["pass", "fail", "inconclusive"] },
+    "assurance": { "enum": ["standard", "elevated"] },
+    "summary": { "type": "string" },
+    "scenario_results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["scenario_id", "kind", "expectation", "outcome", "classification", "observed_results", "run_id", "root_cause"],
+        "properties": {
+          "scenario_id": { "type": "string" },
+          "kind": { "enum": ["golden", "generated"] },
+          "expectation": { "enum": ["fire", "no_fire"] },
+          "outcome": { "enum": ["pass", "fail", "error"] },
+          "classification": { "enum": ["TP", "FN", "FP", "TN", "ERROR"] },
+          "observed_results": { "type": "integer", "minimum": 0 },
+          "run_id": { "type": "string" },
+          "root_cause": {
+            "enum": ["none", "unclassified", "field_mapping", "time_window", "threshold", "ingestion_latency", "entity_mapping", "logic_gap", "scenario_defect"]
+          },
+          "notes": { "type": "string" }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["positive_cases", "negative_cases", "golden_cases", "generated_cases"],
+      "properties": {
+        "techniques_tested": { "type": "array", "items": { "type": "string" } },
+        "positive_cases": { "type": "integer", "minimum": 0 },
+        "negative_cases": { "type": "integer", "minimum": 0 },
+        "golden_cases": { "type": "integer", "minimum": 0 },
+        "generated_cases": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "severity", "category", "description"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["info", "low", "medium", "high"] },
+          "category": { "type": "string" },
+          "description": { "type": "string" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    },
+    "recommendations_for_td": { "type": "array", "items": { "type": "string" } }
+  }
+}

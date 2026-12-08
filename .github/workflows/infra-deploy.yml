@@ -1,0 +1,72 @@
+# Apply sandbox infrastructure. Manual trigger only; the apply job sits behind the
+# `lab-sandbox-deploy` environment, which must be configured with required reviewers
+# so a human has read the plan before anything changes.
+#
+# Required permissions of the OIDC principal (see infra/README.md):
+#   Contributor on the sandbox resource group, plus User Access Administrator (or
+#   RBAC Administrator) on it when LAB_INGEST_PRINCIPAL_ID is set.
+#
+# Deployment outputs (workspace IDs, endpoints) are deliberately NOT printed. Read
+# them with `az deployment group show` and store them as environment variables.
+name: infra-deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: infra-deploy
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: lab-sandbox
+    env:
+      LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
+    steps:
+      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: azure/login@v2 # TODO(pin)
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: What-if summary
+        env:
+          RG: ${{ vars.LAB_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          az deployment group what-if --resource-group "$RG" \
+            --parameters infra/parameters/sandbox.bicepparam \
+            --no-pretty-print --result-format ResourceIdOnly > whatif.json
+          counts=$(jq -r '[.changes[].changeType] | group_by(.) | map("\(.[0]): \(length)") | join(", ")' whatif.json)
+          echo "## Plan: ${counts:-no changes}" >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: lab-sandbox-deploy # required reviewers = the approval gate
+    env:
+      LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
+    steps:
+      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: azure/login@v2 # TODO(pin)
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        env:
+          RG: ${{ vars.LAB_RESOURCE_GROUP }}
+        run: |
+          set -euo pipefail
+          az deployment group create --resource-group "$RG" \
+            --parameters infra/parameters/sandbox.bicepparam \
+            --output none
+          echo "## Deployed sandbox infrastructure" >> "$GITHUB_STEP_SUMMARY"
+          echo "Outputs are not printed. Retrieve them with az deployment group show." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,17 @@
+{
+  "logical_table": "AuditLogs",
+  "name": "AuditLogs_CL",
+  "description": "Sandbox stand-in for the Entra ID AuditLogs table (subset of columns).",
+  "columns": [
+    { "name": "TimeGenerated", "type": "datetime" },
+    { "name": "OperationName", "type": "string" },
+    { "name": "Category", "type": "string" },
+    { "name": "Result", "type": "string" },
+    { "name": "InitiatedBy", "type": "dynamic" },
+    { "name": "TargetResources", "type": "dynamic" },
+    { "name": "LabRunId", "type": "string" },
+    { "name": "LabScenarioId", "type": "string" },
+    { "name": "LabStepId", "type": "string" },
+    { "name": "LabRole", "type": "string" }
+  ]
+}

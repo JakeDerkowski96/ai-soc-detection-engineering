@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detection lab</title>
+  <meta name="description" content="Build progress, validation results, tuning queue and new-detection queue for the Sentinel detection validation lab.">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="masthead">
+    <div>
+      <h1>Detection lab</h1>
+      <p class="sub">Synthetic-log validation for multitenant Microsoft Sentinel</p>
+    </div>
+    <p class="stamp" id="stamp" aria-live="polite"></p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Dashboard sections" id="tabs">
+    <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Build and metrics</button>
+    <button role="tab" id="tab-tuning" aria-controls="panel-tuning" aria-selected="false" tabindex="-1" data-tab="tuning">Tuning queue</button>
+    <button role="tab" id="tab-new" aria-controls="panel-new" aria-selected="false" tabindex="-1" data-tab="new">New detections</button>
+    <button role="tab" id="tab-validation" aria-controls="panel-validation" aria-selected="false" tabindex="-1" data-tab="validation">Validation runs</button>
+  </nav>
+
+  <main id="main">
+    <noscript><p class="banner">This dashboard needs JavaScript to render its data.</p></noscript>
+    <section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview" tabindex="0"></section>
+    <section role="tabpanel" id="panel-tuning" aria-labelledby="tab-tuning" tabindex="0" hidden></section>
+    <section role="tabpanel" id="panel-new" aria-labelledby="tab-new" tabindex="0" hidden></section>
+    <section role="tabpanel" id="panel-validation" aria-labelledby="tab-validation" tabindex="0" hidden></section>
+  </main>
+
+  <footer>
+    <p>Generated from the repository by <code>scripts/build_site_data.py</code>. Everything here is synthetic or sanitized; tenant names are aliased.</p>
+  </footer>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>

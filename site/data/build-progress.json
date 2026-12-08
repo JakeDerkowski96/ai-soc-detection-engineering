@@ -1,0 +1,58 @@
+{
+  "title": "Detection lab build",
+  "updated": "2026-12-07",
+  "legend": {
+    "done": "Complete and verified",
+    "scaffolded": "Written and unit-tested; not yet proven against a live workspace",
+    "in_progress": "Being worked on now",
+    "todo": "Not started",
+    "blocked": "Waiting on a decision or dependency"
+  },
+  "pipeline": [
+    { "stage": "Scenario", "status": "done", "detail": "Schema, 2 example scenarios" },
+    { "stage": "Generate", "status": "done", "detail": "Deterministic, unit-tested" },
+    { "stage": "Ingest", "status": "scaffolded", "detail": "Logs Ingestion client; no live run yet" },
+    { "stage": "Query", "status": "scaffolded", "detail": "Run-scoped KQL rewrite" },
+    { "stage": "Verdict", "status": "scaffolded", "detail": "Assurance floors, TP/FN/FP/TN" }
+  ],
+  "phases": [
+    {
+      "name": "Foundation",
+      "items": [
+        { "title": "Repo structure, standards, CODEOWNERS", "status": "done", "note": "Path ownership encodes TD/DV separation of duties" },
+        { "title": "Obsidian knowledge base structure and templates", "status": "done", "note": "docs/ is the vault (68 notes); thin notes are marked scaffold, awaiting your drafts" },
+        { "title": "JSON schema contracts", "status": "done", "note": "Detection, scenario, request, report, hunting payload, tuning item" }
+      ]
+    },
+    {
+      "name": "Lab build",
+      "items": [
+        { "title": "Sandbox infrastructure (Bicep)", "status": "scaffolded", "note": "Lints locally; not deployed, what-if not yet reviewed" },
+        { "title": "Sandbox table catalog", "status": "done", "note": "SigninLogs_CL, AuditLogs_CL" },
+        { "title": "Synthetic event generator", "status": "done", "note": "Deterministic; event cap and reserved-field guards" },
+        { "title": "Ingestion and query backend", "status": "scaffolded", "note": "Allowlist safety check runs before any network call" },
+        { "title": "Native-table strategy decision", "status": "todo", "note": "ADR 0003: confirm which built-in tables accept direct ingestion" },
+        { "title": "OIDC federation and lab-sandbox environment", "status": "todo", "note": "Needed before the PR validation gate can run" },
+        { "title": "First end-to-end run (DET-0001)", "status": "todo", "note": "Proves ingestion latency and the query rewrite live" }
+      ]
+    },
+    {
+      "name": "Agents",
+      "items": [
+        { "title": "TD agent spec and skills", "status": "scaffolded", "note": "Detection authoring and tuning" },
+        { "title": "DV agent spec and skills", "status": "scaffolded", "note": "Independent scenario design and result interpretation" },
+        { "title": "Golden scenario library", "status": "todo", "note": "Human-authored; the anchor against shared blind spots" },
+        { "title": "Path-ownership enforcement in CI", "status": "todo", "note": "Reject TD commits to lab/ and DV commits to detections/" }
+      ]
+    },
+    {
+      "name": "Dashboard and queues",
+      "items": [
+        { "title": "Pages dashboard", "status": "done", "note": "This site" },
+        { "title": "New-detection queue seeded", "status": "done", "note": "Hunting payloads in queues/new-detections/" },
+        { "title": "Live Jira sync", "status": "todo", "note": "Needs JIRA_* secrets and a JQL; sample data until then" },
+        { "title": "End-to-end tuning loop", "status": "todo", "note": "Jira item to TD proposal to DV regression to PR" }
+      ]
+    }
+  ]
+}

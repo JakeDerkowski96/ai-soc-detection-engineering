@@ -1,0 +1,47 @@
+# Python
+.venv/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+dist/
+build/
+
+# Local environment and credentials (never commit)
+.env
+*.local.*
+*.pem
+*.pfx
+*.key
+
+# IaC state and plans
+*.tfstate*
+.terraform/
+*.bicep.json
+what-if*.json
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Obsidian per-user state (keep shared config, drop workspace layout)
+docs/.obsidian/workspace*.json
+docs/.obsidian/cache
+docs/.trash/
+
+# Generated site data (rebuilt by the Pages workflow)
+site/data/*.json
+!site/data/build-progress.json
+
+# Lab run output that is not a committed report
+lab/reports/tmp/
+*.jsonl
+
+# Obsidian per-user state (shared settings in docs/.obsidian/*.json are kept)
+docs/.obsidian/workspace*.json
+docs/.obsidian/cache
+docs/.obsidian/graph.json

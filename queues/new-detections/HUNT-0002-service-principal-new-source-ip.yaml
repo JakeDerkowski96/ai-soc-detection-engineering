@@ -1,0 +1,35 @@
+id: HUNT-0002
+title: Service principal sign-in from a previously unseen IP address
+description: >
+  Hunt for service principals that authenticate successfully from an IP they
+  have not used in the previous 30 days.
+hypothesis: >
+  A stolen service principal secret or certificate is used from attacker
+  infrastructure, which shows up as a successful sign-in from a new source IP.
+priority: medium
+status: new
+source: purple-team
+mitre:
+  tactics: [CredentialAccess, DefenseEvasion]
+  techniques: [T1528, T1078.004]
+targeted_events:
+  - table: AADServicePrincipalSignInLogs
+    description: Non-interactive service principal sign-ins.
+    key_fields: [ServicePrincipalId, ServicePrincipalName, IPAddress, ResultType]
+suggested_query: |
+  let baseline = AADServicePrincipalSignInLogs
+      | where TimeGenerated between (ago(30d) .. ago(1d))
+      | distinct ServicePrincipalId, IPAddress;
+  AADServicePrincipalSignInLogs
+  | where TimeGenerated > ago(1d)
+  | where ResultType == "0"
+  | join kind=leftanti baseline on ServicePrincipalId, IPAddress
+  | summarize NewIPs = make_set(IPAddress, 20), Signins = count()
+      by ServicePrincipalId, ServicePrincipalName
+considerations:
+  - Cloud-hosted automation egresses from large rotating IP ranges; group by ASN or range before alerting.
+  - Retention must cover the 30-day baseline in every tenant (check table retention).
+  - Newly created service principals have no baseline; exclude the first 7 days or alert separately.
+requested_tenants: []
+created: "2026-12-07"
+submitted_by: human
