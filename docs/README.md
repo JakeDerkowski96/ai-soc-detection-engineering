@@ -34,18 +34,18 @@ explains its contents. Links use full vault paths because many notes are named R
 
 | Note | Status | Description |
 |---|---|---|
-| [[00-overview/README\|Overview]] | draft | Start here: scope, goals, vocabulary, and reading order for the AI-enabled detection engineering knowledge base. |
 | [[00-overview/glossary\|Glossary]] | draft | Shared vocabulary used across the knowledge base, for humans and LLMs. |
 | [[00-overview/reading-order\|Reading order]] | draft | Where to start by role. |
+| [[00-overview/README\|Overview]] | draft | Start here: scope, goals, vocabulary, and reading order for the AI-enabled detection engineering knowledge base. |
 | [[00-overview/scope-and-goals\|Scope and goals]] | draft | What the AI-enabled detection engineering program covers, its goals, non-goals, and where the original 16 sections went. |
 
 ## agents
 
 | Note | Status | Description |
 |---|---|---|
-| [[agents/README\|Agents]] | draft | What the TD and DV agents are, and how the files in this folder fit together. |
 | [[agents/dv-agent\|DV agent (Detection Validation)]] | draft | Spec for the agent that owns the detection lab: designs scenarios independently, runs validation, interprets results, issues verdicts. |
 | [[agents/interaction-protocol\|TD and DV interaction protocol]] | draft | How the TD and DV agents hand work to each other: states, message contracts, information barrier, iteration limits, contested verdicts. |
+| [[agents/README\|Agents]] | draft | What the TD and DV agents are, and how the files in this folder fit together. |
 | [[agents/shared-kb-and-skills\|Shared knowledge base and skills]] | draft | What both agents read in common, what each owns alone, and the path-ownership table that keeps their duties separate. |
 | [[agents/td-agent\|TD agent (Threat Detection engineer)]] | draft | Spec for the agent that creates and tunes detections as code: scope, loop, decision rules, guardrails, system prompt. |
 
@@ -64,28 +64,28 @@ explains its contents. Links use full vault paths because many notes are named R
 
 | Note | Status | Description |
 |---|---|---|
-| [[governance/README\|Governance]] | draft | Approval gates, ownership, KPIs, and AI guardrails for the detection program. |
 | [[governance/ai-guardrails\|AI guardrails]] | draft | Limits on what the TD and DV agents may do, how untrusted input is handled, and how agent changes are evaluated. |
 | [[governance/approval-gates\|Approval gates]] | draft | Required checks and approvals per change type, from new detections to lab infrastructure. |
 | [[governance/kpis-and-coverage\|KPIs, KRIs and maturity]] | draft | Metrics that show whether the program works, their data sources, and a maturity model. |
 | [[governance/raci\|RACI]] | scaffold | Who is responsible, accountable, consulted, and informed for each activity. Roles are placeholders for your org. |
+| [[governance/README\|Governance]] | draft | Approval gates, ownership, KPIs, and AI guardrails for the detection program. |
 
 ## inputs
 
 | Note | Status | Description |
 |---|---|---|
-| [[inputs/README\|Inputs]] | draft | External sources that feed the lifecycle: threat intelligence and purple-team findings. |
 | [[inputs/purple-team\|Purple-team integration]] | scaffold | How purple-team exercises produce payloads and golden scenarios. Outline; your drafts will replace it. |
+| [[inputs/README\|Inputs]] | draft | External sources that feed the lifecycle: threat intelligence and purple-team findings. |
 | [[inputs/threat-intelligence\|Threat intelligence intake]] | scaffold | How threat intelligence becomes prioritised hunting payloads. Outline; your drafts will replace it. |
 
 ## lab
 
 | Note | Status | Description |
 |---|---|---|
-| [[lab/README\|Detection lab]] | draft | Index of the detection lab notes: what it is, how it is built, and the safety rules. |
 | [[lab/architecture\|Lab architecture]] | draft | End-to-end flow from scenario file to verdict, with component responsibilities. |
 | [[lab/environment-iac\|Sandbox environment (IaC)]] | draft | How the sandbox is defined in Bicep, what it creates, and how to deploy it safely. |
 | [[lab/ingestion-pipeline\|Ingestion pipeline]] | draft | How synthetic events reach the workspace, why latency matters, and the native-table limitation with the chosen workaround. |
+| [[lab/README\|Detection lab]] | draft | Index of the detection lab notes: what it is, how it is built, and the safety rules. |
 | [[lab/safety-controls\|Safety controls]] | draft | The controls that keep the lab from touching production or leaking real data, and where each is enforced. |
 | [[lab/scenario-format\|Scenario format]] | draft | Field-by-field guide to authoring a scenario file, with authorship and expectation rules. |
 | [[lab/synthetic-data-standard\|Synthetic data standard]] | draft | Rules every synthetic event must follow so it is safe, identifiable, and reproducible. |
@@ -108,20 +108,20 @@ explains its contents. Links use full vault paths because many notes are named R
 
 | Note | Status | Description |
 |---|---|---|
-| [[multitenancy/README\|Multitenancy]] | draft | How the detection program handles many Sentinel tenants: model, content tiers, applicability, data boundaries. |
 | [[multitenancy/applicability-matrix\|Applicability matrix]] | scaffold | How each detection declares required tables and how that is checked against each tenant's data. Matrix contents are yours to supply. |
 | [[multitenancy/content-tiers\|Content tiers]] | draft | Global, tenant-class, and tenant-specific detections; precedence; and tuning through overrides instead of forks. |
 | [[multitenancy/data-boundaries\|Data boundaries]] | draft | What the shared TD and DV agents may read and write across tenants. Replaces per-tenant agent isolation. |
+| [[multitenancy/README\|Multitenancy]] | draft | How the detection program handles many Sentinel tenants: model, content tiers, applicability, data boundaries. |
 | [[multitenancy/tenancy-model\|Tenancy model]] | scaffold | The workspace and access model for the multitenant Sentinel estate. Awaiting your decision details. |
 
 ## playbooks
 
 | Note | Status | Description |
 |---|---|---|
-| [[playbooks/README\|Playbooks]] | draft | Step-by-step procedures the agents and humans follow. |
 | [[playbooks/dv-design-validation\|DV: design validation]] | draft | Procedure for designing scenarios independently of the detection. |
 | [[playbooks/dv-interpret-results\|DV: interpret results]] | draft | Procedure for classifying failures and issuing recommendations. |
 | [[playbooks/dv-run-validation\|DV: run validation]] | draft | Procedure for executing a validation run safely. |
+| [[playbooks/README\|Playbooks]] | draft | Step-by-step procedures the agents and humans follow. |
 | [[playbooks/td-create-detection\|TD: create a detection]] | draft | Procedure for turning a hunting payload into a validated detection. |
 | [[playbooks/td-tune-detection\|TD: tune a detection]] | draft | Procedure for resolving a Jira tuning item. |
 
@@ -129,22 +129,34 @@ explains its contents. Links use full vault paths because many notes are named R
 
 | Note | Status | Description |
 |---|---|---|
-| [[standards/README\|Standards]] | draft | The cross-cutting standards every detection and agent must follow. |
 | [[standards/detection-as-code\|Detection as code]] | draft | How detections live in git: layout, schema, CI, versioning, and the no-portal-edits rule. |
 | [[standards/kql-standards\|KQL standards]] | draft | Rules for writing detection KQL so it is fast, tunable, testable in the lab, and readable. |
 | [[standards/naming-and-metadata\|Naming and metadata]] | draft | ID, file name, naming, severity, tactic and technique conventions for detections. |
 | [[standards/quality-assurance\|Quality assurance checklist]] | draft | The checklist a reviewer (or agent) applies to every detection change. |
+| [[standards/README\|Standards]] | draft | The cross-cutting standards every detection and agent must follow. |
 
 ## templates
 
 | Note | Status | Description |
 |---|---|---|
-| [[templates/README\|Templates]] | draft | Starting points for common notes and requests. |
 | [[templates/adr\|ADR (template)]] | draft | Template for architecture decision records. |
 | [[templates/detection-request\|Detection request (template)]] | draft | Template for requesting a new detection. |
 | [[templates/note\|Note (template)]] | draft | Frontmatter and structure for any new vault note. |
+| [[templates/README\|Templates]] | draft | Starting points for common notes and requests. |
 | [[templates/tuning-request\|Tuning request (template)]] | draft | Template for Jira tuning items so the TD agent has the evidence it needs. |
 | [[templates/validation-report\|Validation report (template)]] | draft | Human-readable skeleton mirroring the validation-report schema. |
 | [[templates/validation-request\|Validation request (template)]] | draft | Fields of the TD to DV validation request; the YAML contract is in schemas/. |
+
+## workflows
+
+| Note | Status | Description |
+|---|---|---|
+| [[workflows/infra-deploy\|infra-deploy workflow]] | draft | Manually triggered sandbox deployment: a plan job, then an apply job that waits behind a required-reviewer environment. |
+| [[workflows/infra-whatif\|infra-whatif workflow]] | draft | Previews what a PR would change in the sandbox infrastructure, so a human reads it before anything is applied. |
+| [[workflows/lab-validation\|lab-validation workflow]] | draft | The detection validation gate: runs scenarios for changed detections against the sandbox workspace and fails the PR unless every verdict is pass. |
+| [[workflows/pages\|pages workflow]] | draft | Builds the lab dashboard from the repo and an optional Jira tuning queue, and publishes it to GitHub Pages every six hours and on relevant pushes. |
+| [[workflows/README\|GitHub Actions workflows]] | draft | What each of the six workflows does, when it runs, what it needs, and how they fit together on a pull request. |
+| [[workflows/release\|release workflow]] | draft | Publishes a GitHub release with built package files when a version tag is pushed, after checking the tag matches pyproject.toml. |
+| [[workflows/validate\|validate workflow]] | draft | The required PR check: Python lint, types, security and tests; schema and docs-index checks; Bicep lint; secret scan; failure notification. |
 
 <!-- index:end -->
