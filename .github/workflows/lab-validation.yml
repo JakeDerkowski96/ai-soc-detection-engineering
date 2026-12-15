@@ -60,7 +60,7 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -e .
-      - uses: azure/login@v2 # TODO(pin)
+      - uses: azure/login@v3 # TODO(pin)
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}

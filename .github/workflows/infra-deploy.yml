@@ -30,7 +30,7 @@ jobs:
       LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
     steps:
       - uses: actions/checkout@v4 # TODO(pin)
-      - uses: azure/login@v2 # TODO(pin)
+      - uses: azure/login@v3 # TODO(pin)
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -55,7 +55,7 @@ jobs:
       LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
     steps:
       - uses: actions/checkout@v4 # TODO(pin)
-      - uses: azure/login@v2 # TODO(pin)
+      - uses: azure/login@v3 # TODO(pin)
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
