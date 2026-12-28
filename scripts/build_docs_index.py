@@ -63,7 +63,9 @@ def frontmatter(path: Path) -> dict[str, str]:
 def build() -> str:
     """Build the index body grouped by top-level folder."""
     groups: dict[str, list[tuple[str, dict[str, str]]]] = {}
-    for p in sorted(DOCS.rglob("*.md")):
+    # Sort on the POSIX string: Path ordering is case-insensitive on Windows, which
+    # makes the generated index differ between a local run and Linux CI.
+    for p in sorted(DOCS.rglob("*.md"), key=lambda q: q.as_posix()):
         rel = p.relative_to(DOCS)
         if rel.as_posix() == "README.md" or rel.parts[0].startswith("."):
             continue
@@ -95,7 +97,8 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         LOG.info("docs index is current")
         return 0
-    target.write_text(new, encoding="utf-8")
+    with target.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(new)
     LOG.info("wrote %s", target)
     return 0
 
