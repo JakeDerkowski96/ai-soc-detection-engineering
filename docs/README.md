@@ -147,4 +147,16 @@ explains its contents. Links use full vault paths because many notes are named R
 | [[templates/validation-report\|Validation report (template)]] | draft | Human-readable skeleton mirroring the validation-report schema. |
 | [[templates/validation-request\|Validation request (template)]] | draft | Fields of the TD to DV validation request; the YAML contract is in schemas/. |
 
+## workflows
+
+| Note | Status | Description |
+|---|---|---|
+| [[workflows/README\|GitHub Actions workflows]] | draft | What each of the six workflows does, when it runs, what it needs, and how they fit together on a pull request. |
+| [[workflows/infra-deploy\|infra-deploy workflow]] | draft | Manually triggered sandbox deployment: a plan job, then an apply job that waits behind a required-reviewer environment. |
+| [[workflows/infra-whatif\|infra-whatif workflow]] | draft | Previews what a PR would change in the sandbox infrastructure, so a human reads it before anything is applied. |
+| [[workflows/lab-validation\|lab-validation workflow]] | draft | The detection validation gate: runs scenarios for changed detections against the sandbox workspace and fails the PR unless every verdict is pass. |
+| [[workflows/pages\|pages workflow]] | draft | Builds the lab dashboard from the repo and an optional Jira tuning queue, and publishes it to GitHub Pages every six hours and on relevant pushes. |
+| [[workflows/release\|release workflow]] | draft | Publishes a GitHub release with built package files when a version tag is pushed, after checking the tag matches pyproject.toml. |
+| [[workflows/validate\|validate workflow]] | draft | The required PR check: Python lint, types, security and tests; schema and docs-index checks; Bicep lint; secret scan; failure notification. |
+
 <!-- index:end -->
