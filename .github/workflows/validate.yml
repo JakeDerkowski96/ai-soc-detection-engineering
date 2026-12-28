@@ -167,7 +167,7 @@ jobs:
         with:
           fetch-depth: 0
       # Free for personal accounts; organizations need a GITHUB license key.
-      - uses: gitleaks/gitleaks-action@v2 # TODO(pin)
+      - uses: gitleaks/gitleaks-action@v3 # TODO(pin)
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
