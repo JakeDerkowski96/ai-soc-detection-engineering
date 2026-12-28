@@ -244,10 +244,10 @@
     frag.appendChild(h("div", {}, [
       h("h2", { text: "Detections" }),
       dets.length ? h("div", { class: "table-scroll" }, [h("table", {}, [
-        h("thead", {}, [h("tr", {}, ["ID", "Name", "Status", "Severity", "Tier", "Techniques"].map(function (t) { return h("th", { text: t }); }))]),
+        h("thead", {}, [h("tr", {}, ["ID", "Name", "Status", "Severity", "Type", "Techniques"].map(function (t) { return h("th", { text: t }); }))]),
         h("tbody", {}, dets.map(function (d) {
           return h("tr", {}, [h("td", { class: "mono", text: d.id }), h("td", { text: d.name }), h("td", { text: d.status }),
-            h("td", { text: d.severity }), h("td", { text: d.tier }), h("td", { class: "mono", text: (d.techniques || []).join(", ") })]);
+            h("td", { text: d.severity }), h("td", { text: d.type }), h("td", { class: "mono", text: (d.techniques || []).join(", ") })]);
         }))
       ])]) : empty("No detections yet.")
     ]));

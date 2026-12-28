@@ -1,0 +1,59 @@
+# Daily check for portal edits to deployed rules. Reports only: absorbing an edit
+# is a human choice (which workspace's version is right?), run locally with
+# `sentinel-dac drift --absorb <alias>`.
+#
+# Uses the sentinel-read environment (see deploy-detections.yml). Without
+# SENTINEL_TARGETS the run reports "not configured" and succeeds.
+name: drift-detect
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: drift-detect
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: sentinel-read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - name: Load targets
+        id: targets
+        env:
+          SENTINEL_TARGETS: ${{ secrets.SENTINEL_TARGETS }}
+        run: python scripts/load_targets.py
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        if: steps.targets.outputs.configured == 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Compare deployed rules with the repository
+        if: steps.targets.outputs.configured == 'true'
+        run: |
+          sentinel-dac inventory --targets "$RUNNER_TEMP/targets.yml" --out "$RUNNER_TEMP/inventory.json" || [ $? -eq 2 ]
+          sentinel-dac drift --inventory "$RUNNER_TEMP/inventory.json"
+      - name: Notify
+        if: failure()
+        env:
+          TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then echo "No webhook configured."; exit 0; fi
+          jq -n --arg u "$RUN_URL" \
+            '{type:"message",attachments:[{contentType:"application/vnd.microsoft.card.adaptive",content:{type:"AdaptiveCard",version:"1.4",body:[{type:"TextBlock",text:"[ATTENTION] drift-detect found differences or failed",wrap:true}],actions:[{type:"Action.OpenUrl",title:"Open run",url:$u}]}}]}' \
+            | curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$TEAMS_WEBHOOK_URL"

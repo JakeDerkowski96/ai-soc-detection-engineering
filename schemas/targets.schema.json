@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/targets.schema.json",
+  "title": "Workspace targets (supplied at runtime, never committed)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspaces"],
+  "properties": {
+    "workspaces": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["alias", "subscription_id", "resource_group", "workspace_name", "workspace_id"],
+        "properties": {
+          "alias": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "subscription_id": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" },
+          "resource_group": { "type": "string", "pattern": "^[A-Za-z0-9_.()-]+$" },
+          "workspace_name": { "type": "string", "pattern": "^[A-Za-z0-9-]+$" },
+          "workspace_id": { "type": "string", "pattern": "^[0-9a-fA-F-]{36}$" }
+        }
+      }
+    }
+  }
+}

@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - adr
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # ADR 0004: One TD and one DV agent for all tenants
 
@@ -18,7 +18,7 @@ Tenants overlap, so many detections and tuning patterns apply to several of them
 
 ## Decision
 
-One TD and one DV agent serve every tenant. Scope is explicit in content tiers and tenant tags, and boundaries are about what is written and published ([[multitenancy/data-boundaries]]).
+One TD and one DV agent serve every tenant. Scope is explicit in each rule's `meta.yml` and in workspace tags ([[decisions/0006-rule-type-layout-and-requirement-based-targeting]]), and boundaries are about what is written and published ([[multitenancy/data-boundaries]]).
 
 ## Consequences
 

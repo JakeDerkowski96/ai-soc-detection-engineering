@@ -67,7 +67,7 @@ def note_status(path: Path) -> str:
 def collect_detections(root: Path) -> list[dict[str, Any]]:
     """Summarise every detection file."""
     out = []
-    for path in sorted((root / "detections").rglob("*.yaml")):
+    for path in sorted((root / "detections").rglob("rule.yml")):
         d = read_yaml(path)
         out.append(
             {
@@ -75,7 +75,7 @@ def collect_detections(root: Path) -> list[dict[str, Any]]:
                 "name": d.get("name"),
                 "status": d.get("status"),
                 "severity": d.get("severity"),
-                "tier": (d.get("tenancy") or {}).get("tier"),
+                "type": d.get("type"),
                 "techniques": d.get("techniques", []),
                 "version": d.get("version"),
             }
@@ -137,7 +137,7 @@ def build_metrics(
         "detections": {
             "total": len(detections),
             "by_status": dict(Counter(d["status"] for d in detections)),
-            "by_tier": dict(Counter(d["tier"] for d in detections)),
+            "by_type": dict(Counter(d["type"] for d in detections)),
         },
         "scenarios": {
             "golden": count_files(scenarios / "golden", ["*.yaml", "*.yml"]),

@@ -7,7 +7,7 @@ owner: human
 tags:
   - overview
   - glossary
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Glossary
 
@@ -15,7 +15,7 @@ updated: 2026-12-07
 |---|---|
 | TD agent | Threat Detection engineer agent; creates and tunes detections |
 | DV agent | Detection Validation agent; owns the lab and issues verdicts |
-| Detection | One analytics rule defined as a YAML file in `detections/` |
+| Detection | One analytics rule: a folder under `detections/<type>/` with `rule.yml`, `query.kql`, `meta.yml` |
 | Hunting payload | A candidate detection in `queues/new-detections/`: hypothesis, query, events, considerations |
 | Scenario | Synthetic activity plus expected detection outcomes |
 | Golden scenario | Human-authored scenario; the agents cannot edit it |
@@ -25,7 +25,7 @@ updated: 2026-12-07
 | Verdict | `pass`, `fail`, or `inconclusive` |
 | Assurance | `standard` or `elevated`; sets the minimum evidence |
 | Holdout | A scenario whose detail is withheld until merge (elevated assurance) |
-| Tier | `global`, `tenant-class`, or `tenant-specific` content |
+| Requirement | A prerequisite in `meta.yml` that a workspace must meet before a rule deploys there |
 | Override | Tenant or class value for a detection parameter; the way to tune without forking |
 | Applicability matrix | Which tables each tenant ingests |
 | Sandbox | The isolated Log Analytics lab environment |

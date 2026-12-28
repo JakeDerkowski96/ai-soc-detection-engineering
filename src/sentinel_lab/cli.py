@@ -6,7 +6,7 @@ Usage examples:
     sentinel-lab validate --kind detection detections/
     sentinel-lab generate lab/scenarios/golden/password-spray-positive.yaml --out /tmp/events.jsonl
     sentinel-lab inject lab/scenarios/golden/password-spray-positive.yaml --dry-run
-    sentinel-lab validate-detection --detection detections/global/DET-0001-*.yaml \
+    sentinel-lab validate-detection --detection detections/scheduled/DET-0001-* \
         --scenarios-dir lab/scenarios/golden --report-dir lab/reports/validation
 
 Exit codes: 0 ok/pass, 1 error, 2 verdict fail, 3 verdict inconclusive, 4 safety refusal.
@@ -31,6 +31,7 @@ from sentinel_lab.exceptions import LabError, SafetyError
 from sentinel_lab.generator import generate_events
 from sentinel_lab.logging_setup import configure_logging
 from sentinel_lab.report import append_step_summary, build_report, render_markdown, write_report
+from sentinel_lab.rules import load_rule, load_rules
 from sentinel_lab.runner import new_run_id, run_scenario
 from sentinel_lab.scenario import discover_scenarios, load_scenario
 from sentinel_lab.schema import KIND_TO_SCHEMA, validate_file
@@ -112,6 +113,13 @@ def _expand(paths: Sequence[Path]) -> list[Path]:
 def cmd_validate(args: argparse.Namespace) -> int:
     """Validate documents; report every invalid file before failing."""
     paths = _paths(args)
+    if args.kind == "detection":
+        # A detection is a folder (rule.yml, query.kql, meta.yml), not one file.
+        count = sum(len(load_rules(path, paths.schemas_dir)) for path in args.paths)
+        if not count:
+            raise LabError("No detection folders found to validate.")
+        print(f"validated {count} detection(s): all ok")
+        return EXIT_OK
     files = _expand(args.paths)
     if not files:
         raise LabError("No YAML/JSON files found to validate.")
@@ -177,7 +185,7 @@ def cmd_validate_detection(args: argparse.Namespace) -> int:
     """Run every scenario targeting a detection and write a validation report."""
     paths = _paths(args)
     catalog = TableCatalog.load(paths.tables_dir)
-    detection = validate_file(args.detection, "detection", paths.schemas_dir)
+    detection = load_rule(args.detection, paths.schemas_dir).as_detection()
     scenarios = discover_scenarios(args.scenarios_dir, detection["id"], paths.schemas_dir)
     log.info("%s: %d scenario(s) found", detection["id"], len(scenarios))
     assurance = args.assurance or detection.get("validation", {}).get("assurance", "standard")

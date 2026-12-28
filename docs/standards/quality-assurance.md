@@ -7,7 +7,7 @@ owner: human
 tags:
   - standards
   - qa
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Quality assurance checklist
 
@@ -21,7 +21,7 @@ This is the QA *standard*; the QA *evidence* is produced in [[lifecycle/03-valid
 | 4 | KQL meets [[standards/kql-standards]] | Checklist in the PR |
 | 5 | Thresholds are parameters with documented defaults | `parameters` block |
 | 6 | Entity mappings exist and are verified | Validation report entity cases |
-| 7 | Required tables exist in every target tenant | [[multitenancy/applicability-matrix]] |
+| 7 | `meta.yml` requirements match the query and hold in target workspaces | `sentinel-dac plan`, [[standards/production-readiness]] |
 | 8 | Validation report is `pass` at the required assurance for this exact version | Report link |
 | 9 | Benign lookalike and boundary cases are covered | Report coverage |
 | 10 | Expected false-positive sources are stated, with a tuning path | PR description |

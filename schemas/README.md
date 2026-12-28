@@ -4,7 +4,7 @@ JSON Schemas (draft 2020-12) for every contract in the repo. CI rejects files th
 
 | Schema | Validates |
 |---|---|
-| `detection.schema.json` | `detections/**` |
+| `detection.schema.json` | `detections/*/*/rule.yml` |
 | `scenario.schema.json` | `lab/scenarios/**` |
 | `validation-request.schema.json` | TD to DV requests (no test-data field by design) |
 | `validation-report.schema.json` | `lab/reports/validation/**` |

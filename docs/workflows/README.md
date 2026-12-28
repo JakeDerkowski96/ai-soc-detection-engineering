@@ -16,6 +16,7 @@ Six workflows live in `.github/workflows/`. Each has its own note in this folder
 | Workflow | Runs when | Does what | Touches Azure? | Gate |
 |---|---|---|---|---|
 | [[workflows/validate\|validate]] | Every PR to `main`, and every push to `main` | Lint, types, security scan, tests, schema checks, docs index check, site build, Bicep lint, secret scan | No | Required check |
+| [[workflows/deploy-detections\|deploy-detections, drift-detect]] | Push to `main`, daily, or by hand | Plans, deploys after approval, reports drift |
 | [[workflows/lab-validation\|lab-validation]] | PR touching `detections/`, `lab/scenarios/`, `lab/tables/`, `src/`; or by hand | Runs every scenario for the changed detections against the **sandbox** workspace; fails unless the verdict is `pass` | Yes (OIDC) | Required for detection changes |
 | [[workflows/infra-whatif\|infra-whatif]] | PR touching `infra/` or `lab/tables/` | Shows what the Bicep would change in the sandbox | Yes (OIDC, read) | Advisory; a human reads it |
 | [[workflows/infra-deploy\|infra-deploy]] | By hand only | Plans, waits for approval, then deploys the sandbox Bicep | Yes (OIDC, write) | Approval environment |

@@ -30,6 +30,7 @@ dev = [
 
 [project.scripts]
 sentinel-lab = "sentinel_lab.cli:main"
+sentinel-dac = "sentinel_dac.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -6,7 +6,7 @@ status: scaffold
 owner: human
 tags:
   - lifecycle
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # 04 Deployment
 
@@ -24,7 +24,7 @@ Get a validated detection into production tenants safely: canary first, skip ten
 
 ## Steps
 
-1. Resolve the target tenants from the tier and the applicability matrix.
+1. Run `sentinel-dac plan`, which resolves targets from `meta.yml` and live inventory ([[detection-deployment]]).
 2. Deploy to the canary tenant; watch rule health and alert volume for the agreed soak period.
 3. Promote to the pilot ring, then general release.
 4. Record each deployment (tenant alias, version, time) so what runs where is auditable.
@@ -38,7 +38,7 @@ Get a validated detection into production tenants safely: canary first, skip ten
 
 ## Multitenant considerations
 
-Rings, soak periods, and the deployment mechanism depend on the tenancy-model decision. Skip any tenant where a required table is `no`.
+Rings, soak periods, and the deployment mechanism depend on the tenancy-model decision. Workspaces that miss a requirement are skipped automatically. Rings and soak periods are not automated yet.
 
 ## Automation hooks
 

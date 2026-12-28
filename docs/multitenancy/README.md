@@ -7,7 +7,7 @@ owner: human
 tags:
   - multitenancy
   - index
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Multitenancy
 
@@ -16,7 +16,7 @@ The estate is multitenant Microsoft Sentinel with **overlapping tenants** (share
 | Note | Read it for |
 |---|---|
 | [[multitenancy/tenancy-model]] | The structural decision: workspaces, access, cross-tenant limits |
-| [[multitenancy/content-tiers]] | Global, tenant-class, and tenant-specific content, and how tuning works across them |
+| [[multitenancy/content-tiers]] | How `meta.yml` targets rules and how per-workspace overrides work |
 | [[multitenancy/applicability-matrix]] | Which detections can run where, given each tenant's data |
 | [[multitenancy/data-boundaries]] | What the shared agents may read and write across tenants |
 

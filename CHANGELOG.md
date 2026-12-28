@@ -5,7 +5,18 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- **Breaking:** rules are folders under `detections/<type>/` (`rule.yml`, `query.kql`,
+  `meta.yml`). `tenancy` and `required_tables` moved out of the rule; tier folders
+  are gone. See ADR 0006.
+
 ### Added
+- `sentinel-dac`: dependency check, workspace inventory, requirement-based plan,
+  deployment with per-workspace parameter overrides, and drift detection.
+- KQL syntax gate using Microsoft's parser; `deploy-detections` and `drift-detect`
+  workflows.
+- DET-0002 (emergency access sign-in, draft), password spray comparison queries,
+  production readiness gates, and 30-day fire count and tuning guardrails for the TD skills.
 - Initial scaffold: Obsidian knowledge base (`docs/`), TD and DV agent specs and
   interaction protocol, shared/TD/DV skills, JSON schemas, `sentinel_lab` Python
   package (generator, ingestion, runner, reports, CLI), sandbox Bicep, GitHub

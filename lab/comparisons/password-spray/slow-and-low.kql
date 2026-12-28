@@ -1,0 +1,32 @@
+// Source: David Alonso, Dalonso-Security-Repo (The Unlicense), via Sentinel-As-Code.
+let lookback          = 7d;
+let minAccountsPerDay = 3;
+let minActiveDays     = 3;
+SigninLogs
+| where TimeGenerated > ago(lookback)
+| where ResultType != "0"
+| where isnotempty(IPAddress)
+| extend Day = bin(TimeGenerated, 1d)
+| summarize
+    AccountsOnDay = dcount(UserPrincipalName),
+    FailuresOnDay = count()
+  by IPAddress, Day
+| where AccountsOnDay >= minAccountsPerDay
+| summarize
+    DaysActive    = dcount(Day),
+    TotalAccounts = sum(AccountsOnDay),
+    TotalFailures = sum(FailuresOnDay),
+    ActiveDays    = make_set(Day, 10),
+    StartDay      = min(Day),
+    EndDay        = max(Day)
+  by IPAddress
+| where DaysActive >= minActiveDays
+| project
+    TimeGenerated = EndDay,
+    IPAddress,
+    DaysActive,
+    TotalAccounts,
+    TotalFailures,
+    StartDay,
+    EndDay,
+    ActiveDays

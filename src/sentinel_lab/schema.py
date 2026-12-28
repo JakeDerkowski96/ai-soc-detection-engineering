@@ -19,6 +19,8 @@ from sentinel_lab.exceptions import SchemaValidationError
 
 KIND_TO_SCHEMA = {
     "detection": "detection.schema.json",
+    "meta": "meta.schema.json",
+    "targets": "targets.schema.json",
     "scenario": "scenario.schema.json",
     "validation-request": "validation-request.schema.json",
     "validation-report": "validation-report.schema.json",

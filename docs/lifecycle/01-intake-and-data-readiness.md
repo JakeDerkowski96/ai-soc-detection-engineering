@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - lifecycle
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # 01 Intake and data readiness
 
@@ -25,7 +25,7 @@ Most detections fail for lack of data, not bad KQL. This stage confirms the thre
 ## Steps
 
 1. Confirm the technique mapping and the threat scenario in one sentence.
-2. List `required_tables` and check each against the applicability matrix for every target tenant.
+2. List the prerequisites in `meta.yml` and check them with `sentinel-dac plan`.
 3. Check retention covers any baseline window, and that the needed columns are populated and parsed.
 4. Estimate alert volume from existing data where possible; note the cost of high-volume tables.
 5. Check the lab can represent the behaviour (table in `lab/tables/`); if not, request it.
@@ -42,4 +42,4 @@ Readiness is per tenant. A `partial-go` is normal: the detection deploys only wh
 
 ## Automation hooks
 
-Scheduled per-tenant table inventory feeding the applicability matrix; a script that checks a detection's `required_tables` against the matrix.
+`sentinel-dac inventory` and `plan` check `meta.yml` against each workspace.

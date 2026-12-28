@@ -1,0 +1,16 @@
+// Source: noodlemctwoodle/Sentinel-As-Code (Apache-2.0, see NOTICE). Defender XDR tables.
+let SprayIPs = IdentityLogonEvents
+| where Timestamp > ago(1h)
+| where ActionType == "LogonFailed"
+| summarize TargetAccountCount = dcount(AccountUpn),
+    FailedAttempts = count()
+    by IPAddress
+| where TargetAccountCount > 10
+| where FailedAttempts > 20
+| project IPAddress;
+IdentityLogonEvents
+| where Timestamp > ago(1h)
+| where ActionType == "LogonSuccess"
+| where IPAddress in (SprayIPs)
+| project Timestamp, ReportId, AccountUpn, AccountObjectId,
+          AccountSid, IPAddress, Application, DeviceName

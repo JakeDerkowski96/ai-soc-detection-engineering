@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - lifecycle
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # 02 Development
 
@@ -24,7 +24,7 @@ Turn the payload's suggested query into a production detection that is parameter
 
 ## Steps
 
-1. Create `detections/<tier>/DET-NNNN-<slug>.yaml` from the schema.
+1. Create `detections/<type>/DET-NNNN-<slug>/` with `rule.yml`, `query.kql` and `meta.yml`.
 2. Write the KQL with tunables as `let` parameters at the top and declare them under `parameters`.
 3. Project the entity columns and fill `entity_mappings`.
 4. Set severity, tactics, techniques, schedule, and trigger with a one-line rationale each.
@@ -39,7 +39,7 @@ Turn the payload's suggested query into a production detection that is parameter
 
 ## Multitenant considerations
 
-Choose the tier deliberately ([[multitenancy/content-tiers]]); never fork a rule to tune it.
+State requirements in `meta.yml` and tune with overrides ([[multitenancy/content-tiers]]); never fork a rule to tune it.
 
 ## Automation hooks
 

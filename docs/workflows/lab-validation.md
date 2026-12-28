@@ -55,7 +55,7 @@ Group `lab-sandbox`, `cancel-in-progress: false`. One run at a time, queued not 
 2. `azure/login` with the OIDC variables.
 3. **Select detections.** Writes `selected.txt`:
    - If the `detection` input is set: that file.
-   - Else on a PR: `git diff --name-only origin/<base>...HEAD -- 'detections/**/*.yaml'`.
+   - Else on a PR: changed rule folders from `git diff --name-only origin/<base>...HEAD -- detections/`; otherwise every rule that has a scenario.
    - If the list is empty (only a scenario, table or runner changed), **all** detections. A changed test can change any detection's verdict.
 4. **Run lab validation.** For each selected file:
 
@@ -83,7 +83,7 @@ Posts to Teams if `validate` failed and `TEAMS_WEBHOOK_URL` is set; otherwise ex
 | 1 | The lab itself could not run: bad configuration, a required table with no sandbox mapping, a malformed file |
 | 2 | Verdict `fail`: at least one expectation was not met (checked first) |
 | 3 | Verdict `inconclusive`: a scenario errored before producing evidence (ingestion timeout, query failure, oversized result), **or** the detection has no scenarios, **or** it has fewer positive, negative or golden scenarios than its assurance level requires |
-| 4 | Safety refusal: non-sandbox target, denied KQL construct, or a table not in `required_tables` |
+| 4 | Safety refusal: non-sandbox target, denied KQL construct, or a table not in `meta.yml` tables |
 
 A new detection with no scenarios therefore fails the gate with exit 3. That is intended: an infrastructure problem or missing evidence is not evidence the detection works.
 
@@ -98,8 +98,8 @@ Each detection's report is rendered into the run summary and written to `lab/rep
 | Waiting indefinitely | Approval pending on `lab-sandbox` | A reviewer approves the run |
 | Exit 2 (`fail`) | Detection missed a positive scenario, or fired on a negative | Read the report; fix the detection or contest the scenario per the protocol |
 | Exit 3 (`inconclusive`) | A scenario errored, the detection has no scenarios, or it is below its assurance floor | Read the verdict reason at the top of the report; add scenarios or re-run for transient errors |
-| Exit 4 | The KQL uses a table not in `required_tables`, or a denied construct | Fix the query; see Safety checks in [[standards/kql-standards]] |
-| Exit 1 | Configuration error, e.g. a `required_tables` entry with no `lab/tables/*.json` | Add the table definition and redeploy `infra/` |
+| Exit 4 | The KQL uses a table not in `meta.yml` tables, or a denied construct | Fix the query; see Safety checks in [[standards/kql-standards]] |
+| Exit 1 | Configuration error, e.g. a `meta.yml` tables entry with no `lab/tables/*.json` | Add the table definition and redeploy `infra/` |
 | `azure/login` fails | OIDC federation subject or variables wrong | See [[deployment]] |
 | "Events did not become queryable" | Ingestion latency beyond the scenario timeout; recorded as an errored scenario, so exit 3 | Re-run; raise the scenario's `timeout_seconds` if it recurs |
 | Fork PR fails at login | Variables are not exposed to forks | Push the branch to this repository |

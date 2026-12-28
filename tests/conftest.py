@@ -10,8 +10,8 @@ from typing import Any
 
 import pytest
 
+from sentinel_lab.rules import load_rule
 from sentinel_lab.scenario import Scenario, load_scenario
-from sentinel_lab.schema import load_document
 from sentinel_lab.tables import TableCatalog
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,9 +29,8 @@ def catalog() -> TableCatalog:
 
 @pytest.fixture(scope="session")
 def detection() -> dict[str, Any]:
-    doc = load_document(ROOT / "detections" / "global" / "DET-0001-password-spray-success.yaml")
-    assert isinstance(doc, dict)
-    return doc
+    folder = ROOT / "detections" / "scheduled" / "DET-0001-password-spray-success"
+    return load_rule(folder, ROOT / "schemas").as_detection()
 
 
 @pytest.fixture(scope="session")

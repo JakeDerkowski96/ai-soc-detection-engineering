@@ -7,7 +7,7 @@ owner: human
 tags:
   - standards
   - kql
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # KQL standards
 
@@ -44,7 +44,7 @@ These checks are defence in depth. The boundary that matters is the identity: th
 |---|---|---|
 | Time bound | The `timespan` passed on every API call (hard limit). The `TimeGenerated` filter is a review checklist item above, not a code check | The API clamps the window |
 | Denied constructs | `assert_query_safe`, before ingestion and again on the rewritten query | `SafetyError`; the run stops, nothing is ingested |
-| Table allow-list | `assert_query_safe`, against the detection's `required_tables` (and the sandbox names after the rewrite) | `SafetyError` |
+| Table allow-list | `assert_query_safe`, against the tables in `meta.yml` (and the sandbox names after the rewrite) | `SafetyError` |
 | Row cap | `assert_row_cap`, 10,000 rows | The scenario is an `error`, never a verdict. Results are not truncated, because a cut-down result makes a noisy detection look quiet |
 | Query timeout | **Not enforced yet.** The query call sets no server timeout | n/a |
 | Cost ceiling | **Not enforced.** Log Analytics does not bill analytics-tier queries per scan. Revisit if a lab table moves to a Basic or Auxiliary plan | n/a |
@@ -61,7 +61,7 @@ These checks are defence in depth. The boundary that matters is the identity: th
 | `set` statements | Can change query limits such as truncation |
 | Leading `.` (management commands) | Not queries; the Log Analytics query API does not run them, but refuse them anyway |
 | `evaluate` with any plugin except `bag_unpack` and `pivot` | Other plugins take table arguments the check cannot see. Add a plugin to the list only after confirming it takes no table argument |
-| A table at a pipeline source position that is not in `required_tables` or bound by `let` | The allow-list |
+| A table at a pipeline source position that is not in `meta.yml` or bound by `let` | The allow-list |
 | Bracket-quoted names (`['T']`) at a source position | Would hide a table name from the check |
 
 Anything the check cannot tokenise (an unterminated string, unbalanced brackets, an empty query) is refused. Failing open here would let code hide inside a malformed string.
@@ -72,6 +72,6 @@ It is a token heuristic, not a KQL parser. Know what it does not do:
 
 - It does not expand saved functions, so a function that reads another table is invisible to it. The sandbox workspace has none; keep it that way.
 - It finds table references by position (start of a statement, after `let x =`, a parenthesised subquery, `join`/`union` operands). A reference in an unusual position can be missed, and a bare column name in a source position can be flagged. The first is why the sandbox identity stays the real boundary. The second is fixed by binding the value with `let`.
-- It matches names case-sensitively against `required_tables`, as KQL does for tables.
+- It matches names case-sensitively against `meta.yml` table names, as KQL does for tables.
 
 Tests: `tests/test_kql_safety.py`. When you find a query that should have been refused, add it there first.

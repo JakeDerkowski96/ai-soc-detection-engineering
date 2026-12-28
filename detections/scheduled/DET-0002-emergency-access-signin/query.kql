@@ -1,0 +1,5 @@
+let accounts = _GetWatchlist('EmergencyAccounts') | project SearchKey;
+SigninLogs
+| where IsInteractive and ResultType == "0" and isnotempty(UserId)
+| where UserId in~ (accounts | where isnotempty(SearchKey) | project SearchKey)
+| project TimeGenerated, Id, UserId, AADTenantId, IPAddress

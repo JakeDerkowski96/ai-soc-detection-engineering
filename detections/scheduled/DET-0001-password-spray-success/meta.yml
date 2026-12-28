@@ -1,0 +1,9 @@
+# What this rule needs from a workspace, and where it may go.
+# The planner deploys it only where every requirement is met.
+requires:
+  tables:
+    - name: SigninLogs
+      columns: [TimeGenerated, UserPrincipalName, IPAddress, ResultType]
+      freshness_days: 3
+deployment:
+  mode: auto

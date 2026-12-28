@@ -56,6 +56,8 @@ Installs the package only (no dev extras). Same run-everything-then-summarise pa
 
 | Check | Command | Catches |
 |---|---|---|
+| KQL syntax (separate `kql` job) | `scripts/Test-KqlSyntax.ps1` | A `.kql` file Microsoft's parser rejects |
+| Dependencies | `sentinel-dac check` | `meta.yml` that disagrees with the query |
 | Detections | `sentinel-lab validate --kind detection detections/` | A detection that breaks `schemas/detection.schema.json` |
 | Scenarios | `sentinel-lab validate --kind scenario lab/scenarios/` | A bad scenario |
 | Hunting payloads | `sentinel-lab validate --kind hunting-payload queues/new-detections/` | A bad queue item |

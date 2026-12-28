@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - standards
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Detection as code
 
@@ -19,13 +19,13 @@ updated: 2026-12-07
 ## Layout
 
 ```text
-detections/
-  global/            tier: global
-  tenant-class/      tier: tenant-class
-  tenant-specific/   tier: tenant-specific
+detections/<type>/DET-NNNN-<slug>/     type: scheduled, nrt, hunting, defender
+  rule.yml    what the rule is
+  query.kql   the KQL
+  meta.yml    what a workspace needs, and targeting overrides
 ```
 
-File name: `DET-NNNN-<kebab-slug>.yaml`. The folder must match `tenancy.tier`.
+Where a rule deploys is decided by `meta.yml`, never by its path ([[multitenancy/content-tiers]]).
 
 ## Versioning
 
@@ -41,8 +41,10 @@ Semantic versioning per detection: patch for wording and non-behavioural fixes, 
 |---|---|
 | Schema validation | `sentinel-lab validate --kind detection detections/` in `validate` |
 | Lab validation | `lab-validation` workflow, sandbox, verdict must be `pass` |
+| KQL syntax | Microsoft's parser over every `.kql` file, in `validate` |
+| Declared dependencies | `sentinel-dac check`: `meta.yml` must match what the query reads |
 | Secret scan | gitleaks in `validate` |
-| Drift detection | Planned: scheduled comparison of deployed rules to the repo |
+| Drift detection | Daily `drift-detect` workflow ([[detection-deployment]]) |
 
 ## Secrets and identifiers
 
