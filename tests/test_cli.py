@@ -10,7 +10,7 @@ from sentinel_lab.cli import EXIT_ERROR, EXIT_OK, main
 
 ROOT = Path(__file__).resolve().parents[1]
 SCN = ROOT / "lab" / "scenarios" / "golden"
-DET = ROOT / "detections" / "global" / "DET-0001-password-spray-success.yaml"
+DET = ROOT / "detections" / "scheduled" / "DET-0001-password-spray-success"
 ARGS = ["--schemas-dir", str(ROOT / "schemas"), "--tables-dir", str(ROOT / "lab" / "tables")]
 
 

@@ -29,6 +29,7 @@
       "items": [
         { "title": "Sandbox infrastructure (Bicep)", "status": "scaffolded", "note": "Lints locally; not deployed, what-if not yet reviewed" },
         { "title": "Sandbox table catalog", "status": "done", "note": "SigninLogs_CL, AuditLogs_CL" },
+        { "title": "Requirement-based deployment and drift (sentinel-dac)", "status": "scaffolded", "note": "Unit-tested; not yet run against a live workspace" },
         { "title": "Synthetic event generator", "status": "done", "note": "Deterministic; event cap and reserved-field guards" },
         { "title": "Ingestion and query backend", "status": "scaffolded", "note": "Allowlist safety check runs before any network call" },
         { "title": "Native-table strategy decision", "status": "todo", "note": "ADR 0003: confirm which built-in tables accept direct ingestion" },

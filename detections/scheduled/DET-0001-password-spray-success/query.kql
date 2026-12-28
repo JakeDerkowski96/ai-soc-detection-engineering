@@ -1,0 +1,19 @@
+let lookback = 1h;
+let failedUserThreshold = 10;
+let failures = SigninLogs
+    | where TimeGenerated >= ago(lookback)
+    | where ResultType in ("50126", "50053")
+    | summarize FailedUsers = dcount(UserPrincipalName),
+                FailedAttempts = count(),
+                FirstFailure = min(TimeGenerated)
+                by IPAddress
+    | where FailedUsers >= failedUserThreshold;
+failures
+| join kind=inner (
+    SigninLogs
+    | where TimeGenerated >= ago(lookback)
+    | where ResultType == "0"
+    | project SuccessTime = TimeGenerated, UserPrincipalName, IPAddress
+) on IPAddress
+| where SuccessTime > FirstFailure
+| project SuccessTime, IPAddress, UserPrincipalName, FailedUsers, FailedAttempts

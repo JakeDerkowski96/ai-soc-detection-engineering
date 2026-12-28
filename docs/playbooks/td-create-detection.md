@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - playbook
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # TD: create a detection
 
@@ -16,8 +16,8 @@ updated: 2026-12-07
 
 1. Pick a payload from `queues/new-detections/`; confirm the hypothesis and technique.
 2. Check readiness ([[lifecycle/01-intake-and-data-readiness]]); stop and escalate if data is missing.
-3. Create the detection file with parameters, entities, and metadata ([[standards/naming-and-metadata]]).
-4. Run `sentinel-lab validate --kind detection detections/`.
+3. Create the rule folder with parameters, entities and `meta.yml` requirements ([[standards/naming-and-metadata]]).
+4. Run `sentinel-dac check`, then report the 30-day fire count. A rule that would flood the queue is fixed before validation.
 5. Write the validation request from [[templates/validation-request]]; quote `git_ref`.
 6. Commit on `feat/<slug>`, push, and notify DV.
 7. Act on the report; at most three cycles.

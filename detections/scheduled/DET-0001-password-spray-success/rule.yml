@@ -1,6 +1,7 @@
 id: DET-0001
 name: Password spray followed by successful sign-in from the same IP
 version: 0.1.0
+type: scheduled
 status: draft
 severity: high
 description: >
@@ -10,10 +11,6 @@ tactics:
   - CredentialAccess
 techniques:
   - T1110.003
-required_tables:
-  - SigninLogs
-tenancy:
-  tier: global
 schedule:
   query_frequency: PT1H
   query_period: PT1H
@@ -27,26 +24,6 @@ parameters:
   lookback:
     default: 1h
     description: Window in which failures and the success must both occur.
-query: |
-  let lookback = 1h;
-  let failedUserThreshold = 10;
-  let failures = SigninLogs
-      | where TimeGenerated >= ago(lookback)
-      | where ResultType in ("50126", "50053")
-      | summarize FailedUsers = dcount(UserPrincipalName),
-                  FailedAttempts = count(),
-                  FirstFailure = min(TimeGenerated)
-                  by IPAddress
-      | where FailedUsers >= failedUserThreshold;
-  failures
-  | join kind=inner (
-      SigninLogs
-      | where TimeGenerated >= ago(lookback)
-      | where ResultType == "0"
-      | project SuccessTime = TimeGenerated, UserPrincipalName, IPAddress
-  ) on IPAddress
-  | where SuccessTime > FirstFailure
-  | project SuccessTime, IPAddress, UserPrincipalName, FailedUsers, FailedAttempts
 entity_mappings:
   - entity_type: Account
     identifiers:

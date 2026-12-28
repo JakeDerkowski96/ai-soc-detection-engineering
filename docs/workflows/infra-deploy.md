@@ -7,7 +7,7 @@ owner: human
 tags:
   - workflows
   - infra
-updated: 2026-12-09
+updated: 2026-12-28
 ---
 # `infra-deploy`
 
@@ -55,12 +55,12 @@ Deployment outputs (workspace ID, endpoints) are deliberately **not printed**: o
 az deployment group show --resource-group "$RG" --name <deployment> --query properties.outputs
 ```
 
-Then store them as environment variables on `lab-sandbox` ([[deployment]]).
+Then store them as environment secrets on `lab-sandbox` ([[deployment]]).
 
 ## Required setup
 
 - Environment `lab-sandbox-deploy` with **required reviewers**, ideally with self-approval disabled.
-- Variables on each environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`.
+- Secrets on each environment: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`.
 - Federated credentials on the Entra app for each environment's subject (`repo:<owner>/<repo>:environment:<name>`).
 
 ## When it fails

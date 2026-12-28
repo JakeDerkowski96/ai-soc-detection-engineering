@@ -1,0 +1,21 @@
+// Source: David Alonso, Dalonso-Security-Repo (The Unlicense), via Sentinel-As-Code.
+let timeframe = 1h;
+let userThreshold = 10;
+let failureThreshold = 5;
+SigninLogs
+| where TimeGenerated > ago(timeframe)
+| where ResultType != "0"
+| summarize
+    FailedAttempts = count(),
+    UniqueUsers    = dcount(UserPrincipalName),
+    TargetedUsers  = make_set(UserPrincipalName, 50),
+    StartTime      = min(TimeGenerated),
+    EndTime        = max(TimeGenerated),
+    Apps           = make_set(AppDisplayName, 5),
+    Locations      = make_set(Location, 3)
+  by IPAddress
+| where UniqueUsers >= userThreshold and FailedAttempts >= failureThreshold
+| project
+    TimeGenerated  = StartTime,
+    IPAddress, UniqueUsers, FailedAttempts,
+    TargetedUsers, EndTime, Apps, Locations

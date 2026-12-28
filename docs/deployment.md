@@ -6,13 +6,13 @@ status: draft
 owner: human
 tags:
   - runbook
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Deployment guide
 
 1. **Create the repo** and push. Replace `@OWNER` in `.github/CODEOWNERS`.
-2. **Sandbox infra:** follow [[lab/environment-iac]]. Record outputs as GitHub environment variables (see [[configuration]]), never in files.
-3. **OIDC:** create an Entra app registration with federated credentials for the `lab-sandbox` and `lab-sandbox-deploy` environments. Grant the roles in `infra/README.md`. Store client, tenant, and subscription IDs as environment variables.
+2. **Sandbox infra:** follow [[lab/environment-iac]]. Record outputs as GitHub environment secrets (see [[configuration]]), never in files.
+3. **OIDC:** create an Entra app registration with federated credentials for the `lab-sandbox` and `lab-sandbox-deploy` environments. Grant the roles in `infra/README.md`. Store client, tenant, and subscription IDs as environment secrets.
 4. **Environments:** `lab-sandbox` (validation), `lab-sandbox-deploy` (required reviewer for infrastructure apply).
 5. **Branch protection:** require `validate` and, for detection paths, `lab-validation`.
 6. **Pages:** Settings, Pages, source "GitHub Actions". Pages sites are public; read [[decisions/0005-pages-data-sanitization]].

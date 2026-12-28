@@ -1,0 +1,134 @@
+# Plan which rules each workspace qualifies for, then deploy after approval.
+#
+# Setup (docs/detection-deployment.md). Two GitHub environments, each with its own
+# Entra app using OIDC federation and secrets AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# AZURE_SUBSCRIPTION_ID, SENTINEL_TARGETS (the targets YAML):
+#   sentinel-read   - Microsoft Sentinel Reader on each workspace resource group
+#   sentinel-deploy - Microsoft Sentinel Contributor; REQUIRED REVIEWERS on
+#
+# Without SENTINEL_TARGETS (or while it still says REPLACE_ME) the run reports "not configured" and succeeds.
+# This repository is public: summaries and artifacts show rule ids, workspace
+# aliases and reasons, so use aliases that identify nobody.
+name: deploy-detections
+
+on:
+  push:
+    branches: [main]
+    paths: ["detections/**", "src/sentinel_dac/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sentinel-deploy
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: sentinel-read
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      configured: ${{ steps.targets.outputs.configured }}
+      attention: ${{ steps.plan.outputs.attention }}
+      deployable: ${{ steps.plan.outputs.deployable }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - name: Load targets
+        id: targets
+        env:
+          SENTINEL_TARGETS: ${{ secrets.SENTINEL_TARGETS }}
+        run: python scripts/load_targets.py
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        if: steps.targets.outputs.configured == 'true'
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Inventory and plan
+        id: plan
+        if: steps.targets.outputs.configured == 'true'
+        run: |
+          set -uo pipefail
+          attention=false
+          run() {
+            "$@"
+            rc=$?
+            if [ "$rc" -eq 2 ]; then attention=true; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          }
+          run sentinel-dac inventory --targets "$RUNNER_TEMP/targets.yml" --out "$RUNNER_TEMP/inventory.json"
+          run sentinel-dac plan --inventory "$RUNNER_TEMP/inventory.json" --out plan.json
+          echo "attention=${attention}" >> "$GITHUB_OUTPUT"
+          echo "deployable=$(jq 'any(.[]; .action == "deploy")' plan.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.targets.outputs.configured == 'true'
+        with:
+          name: deployment-plan
+          path: plan.json
+
+  apply:
+    needs: [plan]
+    if: needs.plan.outputs.deployable == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: sentinel-deploy # required reviewers approve the plan above
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e .
+      - name: Load targets
+        env:
+          SENTINEL_TARGETS: ${{ secrets.SENTINEL_TARGETS }}
+        run: python scripts/load_targets.py
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: deployment-plan
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy the approved plan
+        run: sentinel-dac deploy --targets "$RUNNER_TEMP/targets.yml" --plan plan.json
+
+  report:
+    needs: [plan, apply]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TEAMS_WEBHOOK_URL: ${{ secrets.TEAMS_WEBHOOK_URL }}
+      PLAN: ${{ needs.plan.result }}
+      APPLY: ${{ needs.apply.result }}
+      ATTENTION: ${{ needs.plan.outputs.attention }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Summarise, notify, and fail if a human is needed
+        run: |
+          set -euo pipefail
+          status="plan: ${PLAN} | apply: ${APPLY} | needs attention: ${ATTENTION:-false}"
+          echo "## Result"$'\n\n'"${status}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$PLAN" != failure ] && [ "$APPLY" != failure ] && [ "${ATTENTION:-false}" != true ]; then
+            exit 0
+          fi
+          if [ -n "${TEAMS_WEBHOOK_URL:-}" ]; then
+            jq -n --arg t "[ATTENTION] deploy-detections: ${status}" --arg u "$RUN_URL" \
+              '{type:"message",attachments:[{contentType:"application/vnd.microsoft.card.adaptive",content:{type:"AdaptiveCard",version:"1.4",body:[{type:"TextBlock",text:$t,wrap:true}],actions:[{type:"Action.OpenUrl",title:"Open run",url:$u}]}}]}' \
+              | curl --fail-with-body -sS -H "Content-Type: application/json" -d @- "$TEAMS_WEBHOOK_URL"
+          fi
+          exit 1

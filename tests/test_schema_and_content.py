@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize(
     ("kind", "pattern"),
     [
-        ("detection", "detections/**/*.yaml"),
+        ("detection", "detections/*/*/rule.yml"),
+        ("meta", "detections/*/*/meta.yml"),
         ("scenario", "lab/scenarios/golden/*.yaml"),
         ("hunting-payload", "queues/new-detections/*.yaml"),
     ],
@@ -28,7 +29,8 @@ def test_committed_content_is_schema_valid(kind: str, pattern: str, schemas_dir:
 
 
 def test_detection_requires_techniques(schemas_dir: Path, detection: dict) -> None:
-    broken = {k: v for k, v in detection.items() if k != "techniques"}
+    derived = {"query", "required_tables", "techniques"}
+    broken = {k: v for k, v in detection.items() if k not in derived}
     with pytest.raises(SchemaValidationError, match="techniques"):
         validate_document(broken, "detection", schemas_dir)
 

@@ -10,7 +10,7 @@ Detection engineering for a multitenant Microsoft Sentinel estate, run by two AI
 |---|---|---|
 | `docs/` | Obsidian vault: the shared knowledge base | Standard |
 | `src/`, `tests/`, `infra/`, `scripts/`, `examples/`, `.github/` | Code, tests, Bicep, operational scripts, examples, CI | Standard |
-| `detections/` | Detections as code, by tenancy tier | The product of the TD agent; reviewed like source |
+| `detections/` | Detections as code, by rule type; `meta.yml` decides where each deploys | The product of the TD agent; reviewed like source |
 | `lab/` | Table catalog, scenarios, validation reports | Data the lab runs on and produces; owned by different parties than `src/` |
 | `queues/` | Hunting payloads waiting for triage | Work items the TD agent consumes |
 | `schemas/` | JSON Schemas for every contract | Contracts shared by agents, CI, and the runner |
@@ -31,6 +31,8 @@ Every folder has a README. Start with [docs/README.md](docs/README.md).
 |---|---|---|---|
 | Deploying human or pipeline | Contributor (+ User Access Administrator for role assignments) | Sandbox resource group | Deploy `infra/` |
 | Lab runner | Monitoring Metrics Publisher; Log Analytics Reader | DCR; sandbox workspace | Ingest and query synthetic data |
+| Detection inventory and drift | Microsoft Sentinel Reader | Each target resource group | Read tables, watchlists, rules |
+| Detection deployment | Microsoft Sentinel Contributor | Each target resource group | Create and update analytics rules |
 | Actions | OIDC federated identity, `permissions:` set per workflow | Environments `lab-sandbox`, `lab-sandbox-deploy` | No stored Azure secrets |
 | Jira sync | Read-only API token | Project(s) in `JIRA_JQL` | Dashboard tuning queue |
 
@@ -43,11 +45,17 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 cp .env.example .env                       # fill with sandbox values; never commit
 pytest && ruff check . && mypy
+sentinel-dac check
 sentinel-lab validate --kind detection detections/
-sentinel-lab validate-detection detections/global/DET-0001-password-spray-success.yaml --dry-run
+sentinel-lab validate-detection --detection detections/scheduled/DET-0001-password-spray-success \
+  --scenarios-dir lab/scenarios --dry-run
 ```
 
 Deploy the sandbox and wire GitHub: [docs/deployment.md](docs/deployment.md).
+
+## Deploying detections
+
+Each rule's `meta.yml` states what a workspace needs; `sentinel-dac` deploys it only where that is true. See [docs/detection-deployment.md](docs/detection-deployment.md). Some parts are adapted from other projects: see [NOTICE](NOTICE).
 
 ## Documentation
 

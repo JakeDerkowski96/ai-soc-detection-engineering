@@ -7,7 +7,7 @@ owner: human
 tags:
   - workflows
   - lab
-updated: 2026-12-09
+updated: 2026-12-28
 ---
 # `lab-validation`
 
@@ -24,7 +24,7 @@ Prove, before merge, that each changed detection fires on the scenarios that sho
 | `pull_request` to `main` | Paths: `detections/**`, `lab/scenarios/**`, `lab/tables/**`, `src/**` |
 | `workflow_dispatch` | Optional input `detection`: one detection file; empty validates all |
 
-Environment variables are not exposed to PRs from forks, so the gate only works for branches in this repository.
+Environment secrets are not exposed to PRs from forks, so the gate only works for branches in this repository.
 
 ## Permissions
 
@@ -37,9 +37,9 @@ Environment variables are not exposed to PRs from forks, so the gate only works 
 
 The runner also refuses to ingest into any workspace not on `LAB_SANDBOX_WORKSPACE_IDS` ([[lab/safety-controls]]).
 
-## Environment and variables
+## Environment and secrets
 
-Environment `lab-sandbox`, configured with required reviewers. Variables (none committed): `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
+Environment `lab-sandbox`, configured with required reviewers. Secrets (none committed): `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
 
 Because the job names an environment with required reviewers, **every run waits for approval**.
 
@@ -52,10 +52,10 @@ Group `lab-sandbox`, `cancel-in-progress: false`. One run at a time, queued not 
 ### `validate`: validate detections in the sandbox (90 min)
 
 1. Checkout with full history (needed for the diff), Python 3.13, `pip install -e .`.
-2. `azure/login` with the OIDC variables.
+2. `azure/login` with the OIDC secrets.
 3. **Select detections.** Writes `selected.txt`:
    - If the `detection` input is set: that file.
-   - Else on a PR: `git diff --name-only origin/<base>...HEAD -- 'detections/**/*.yaml'`.
+   - Else on a PR: changed rule folders from `git diff --name-only origin/<base>...HEAD -- detections/`; otherwise every rule that has a scenario.
    - If the list is empty (only a scenario, table or runner changed), **all** detections. A changed test can change any detection's verdict.
 4. **Run lab validation.** For each selected file:
 
@@ -83,7 +83,7 @@ Posts to Teams if `validate` failed and `TEAMS_WEBHOOK_URL` is set; otherwise ex
 | 1 | The lab itself could not run: bad configuration, a required table with no sandbox mapping, a malformed file |
 | 2 | Verdict `fail`: at least one expectation was not met (checked first) |
 | 3 | Verdict `inconclusive`: a scenario errored before producing evidence (ingestion timeout, query failure, oversized result), **or** the detection has no scenarios, **or** it has fewer positive, negative or golden scenarios than its assurance level requires |
-| 4 | Safety refusal: non-sandbox target, denied KQL construct, or a table not in `required_tables` |
+| 4 | Safety refusal: non-sandbox target, denied KQL construct, or a table not in `meta.yml` tables |
 
 A new detection with no scenarios therefore fails the gate with exit 3. That is intended: an infrastructure problem or missing evidence is not evidence the detection works.
 
@@ -98,11 +98,11 @@ Each detection's report is rendered into the run summary and written to `lab/rep
 | Waiting indefinitely | Approval pending on `lab-sandbox` | A reviewer approves the run |
 | Exit 2 (`fail`) | Detection missed a positive scenario, or fired on a negative | Read the report; fix the detection or contest the scenario per the protocol |
 | Exit 3 (`inconclusive`) | A scenario errored, the detection has no scenarios, or it is below its assurance floor | Read the verdict reason at the top of the report; add scenarios or re-run for transient errors |
-| Exit 4 | The KQL uses a table not in `required_tables`, or a denied construct | Fix the query; see Safety checks in [[standards/kql-standards]] |
-| Exit 1 | Configuration error, e.g. a `required_tables` entry with no `lab/tables/*.json` | Add the table definition and redeploy `infra/` |
-| `azure/login` fails | OIDC federation subject or variables wrong | See [[deployment]] |
+| Exit 4 | The KQL uses a table not in `meta.yml` tables, or a denied construct | Fix the query; see Safety checks in [[standards/kql-standards]] |
+| Exit 1 | Configuration error, e.g. a `meta.yml` tables entry with no `lab/tables/*.json` | Add the table definition and redeploy `infra/` |
+| `azure/login` fails | OIDC federation subject or secrets wrong | See [[deployment]] |
 | "Events did not become queryable" | Ingestion latency beyond the scenario timeout; recorded as an errored scenario, so exit 3 | Re-run; raise the scenario's `timeout_seconds` if it recurs |
-| Fork PR fails at login | Variables are not exposed to forks | Push the branch to this repository |
+| Fork PR fails at login | Secrets are not exposed to forks | Push the branch to this repository |
 
 Re-run from the Actions tab, or trigger by hand with the `detection` input to test one file.
 

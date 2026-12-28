@@ -89,6 +89,9 @@ jobs:
       - id: detections
         run: sentinel-lab validate --kind detection detections/
         continue-on-error: true
+      - id: dependencies
+        run: sentinel-dac check
+        continue-on-error: true
       - id: scenarios
         run: sentinel-lab validate --kind scenario lab/scenarios/
         continue-on-error: true
@@ -105,6 +108,7 @@ jobs:
         if: always()
         env:
           DETECTIONS: ${{ steps.detections.outcome }}
+          DEPENDENCIES: ${{ steps.dependencies.outcome }}
           SCENARIOS: ${{ steps.scenarios.outcome }}
           HUNTING: ${{ steps.hunting.outcome }}
           DOCSINDEX: ${{ steps.docsindex.outcome }}
@@ -116,12 +120,13 @@ jobs:
             echo "| Check | Result |"
             echo "|---|---|"
             echo "| detections match schema | ${DETECTIONS} |"
+            echo "| meta.yml matches what each query reads | ${DEPENDENCIES} |"
             echo "| scenarios match schema | ${SCENARIOS} |"
             echo "| hunting payloads match schema | ${HUNTING} |"
             echo "| docs index is current | ${DOCSINDEX} |"
             echo "| Pages site builds | ${SITE} |"
           } >> "$GITHUB_STEP_SUMMARY"
-          for outcome in "$DETECTIONS" "$SCENARIOS" "$HUNTING" "$DOCSINDEX" "$SITE"; do
+          for outcome in "$DETECTIONS" "$DEPENDENCIES" "$SCENARIOS" "$HUNTING" "$DOCSINDEX" "$SITE"; do
             [ "$outcome" = "success" ] || exit 1
           done
 
@@ -158,6 +163,33 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
           [ "$BICEP" = "success" ] || exit 1
 
+  kql:
+    name: kql (syntax)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      KUSTO_VERSION: "12.4.1"
+      KUSTO_SHA256: "154c176ac9c1c4ae9cf0bc53b74354c9d35798ff587f81fe6e0005028a0a1961"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Fetch the Kusto parser (version and hash pinned)
+        run: |
+          set -euo pipefail
+          id=microsoft.azure.kusto.language
+          curl -sSfL -o "$RUNNER_TEMP/kusto.nupkg" \
+            "https://api.nuget.org/v3-flatcontainer/${id}/${KUSTO_VERSION}/${id}.${KUSTO_VERSION}.nupkg"
+          echo "${KUSTO_SHA256}  $RUNNER_TEMP/kusto.nupkg" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/kusto.nupkg" -d "$RUNNER_TEMP/kusto"
+      - name: Parse every .kql file
+        shell: pwsh
+        run: |
+          $dll = Join-Path $env:RUNNER_TEMP 'kusto/lib/netstandard2.0/Kusto.Language.dll'
+          $output = ./scripts/Test-KqlSyntax.ps1 -KustoDllPath $dll
+          $code = $LASTEXITCODE
+          $output
+          "## KQL syntax`n`n$($output | Select-Object -Last 1)" >> $env:GITHUB_STEP_SUMMARY
+          exit $code
+
   secrets:
     name: secret scan (gitleaks)
     runs-on: ubuntu-latest
@@ -174,7 +206,7 @@ jobs:
   notify:
     name: notify on failure
     runs-on: ubuntu-latest
-    needs: [python, content, iac, secrets]
+    needs: [python, content, iac, kql, secrets]
     if: always() && contains(needs.*.result, 'failure')
     timeout-minutes: 5
     env:
@@ -190,6 +222,7 @@ jobs:
           CONTENT: ${{ needs.content.result }}
           IAC: ${{ needs.iac.result }}
           SECRETS_SCAN: ${{ needs.secrets.result }}
+          KQL: ${{ needs.kql.result }}
         run: |
           if [ -z "${TEAMS_WEBHOOK_URL:-}" ]; then
             echo "No TEAMS_WEBHOOK_URL secret; skipping notification."
@@ -198,7 +231,7 @@ jobs:
           payload=$(jq -n \
             --arg title "[FAILED] validate - ${REPO} - ${BRANCH}" \
             --arg actor "$ACTOR" --arg url "$RUN_URL" \
-            --arg detail "python: ${PYTHON} | content: ${CONTENT} | iac: ${IAC} | secrets: ${SECRETS_SCAN}" \
+            --arg detail "python: ${PYTHON} | content: ${CONTENT} | iac: ${IAC} | kql: ${KQL} | secrets: ${SECRETS_SCAN}" \
             '{type:"message",attachments:[{contentType:"application/vnd.microsoft.card.adaptive",content:{
               "$schema":"http://adaptivecards.io/schemas/adaptive-card.json",type:"AdaptiveCard",version:"1.4",
               body:[{type:"TextBlock",text:$title,weight:"Bolder",color:"Attention",wrap:true},

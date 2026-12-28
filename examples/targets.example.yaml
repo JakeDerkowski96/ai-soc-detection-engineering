@@ -1,0 +1,9 @@
+# Copy to targets.local.yml (gitignored) or store as the SENTINEL_TARGETS secret.
+# Never commit real values: they identify your environment.
+workspaces:
+  - alias: contoso
+    tags: [regulated]
+    subscription_id: <subscription-guid>
+    resource_group: <resource-group>
+    workspace_name: <workspace-name>
+    workspace_id: <workspace-guid>

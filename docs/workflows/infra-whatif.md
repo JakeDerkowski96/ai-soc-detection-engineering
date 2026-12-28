@@ -7,7 +7,7 @@ owner: human
 tags:
   - workflows
   - infra
-updated: 2026-12-09
+updated: 2026-12-28
 ---
 # `infra-whatif`
 
@@ -33,9 +33,9 @@ When a PR changes the sandbox Bicep or the table catalog, show what would be cre
 | Azure identity | Entra app via OIDC federation | No stored credential |
 | Azure roles | The workflow comment says **Reader** on the sandbox resource group is sufficient | See the warning below |
 
-## Environment and variables
+## Environment and secrets
 
-Environment `lab-sandbox` (same as [[workflows/lab-validation]]). Variables: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`. `LAB_INGEST_PRINCIPAL_ID` is read by `infra/parameters/sandbox.bicepparam` through `readEnvironmentVariable`; it defaults to empty, which skips the role assignments.
+Environment `lab-sandbox` (same as [[workflows/lab-validation]]). Secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`. `LAB_INGEST_PRINCIPAL_ID` is read by `infra/parameters/sandbox.bicepparam` through `readEnvironmentVariable`; it defaults to empty, which skips the role assignments.
 
 ## Jobs
 
@@ -57,7 +57,7 @@ The run summary only. Nothing is uploaded or commented on the PR.
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Waiting | Approval pending on `lab-sandbox` | A reviewer approves |
-| `azure/login` fails | Federation subject or variables wrong | [[deployment]] |
+| `azure/login` fails | Federation subject or secrets wrong | [[deployment]] |
 | Authorization error on `what-if` | The identity lacks the what-if permission | See the warning |
 | Bicep compile error | Template error | `az bicep build --file infra/main.bicep`; `validate` catches this first |
 | "No changes" when you expected some | Variables point at a different resource group | Check `LAB_RESOURCE_GROUP` |

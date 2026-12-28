@@ -1,0 +1,16 @@
+This repository is MIT licensed (see LICENSE), except as listed below.
+
+Adapted from noodlemctwoodle/Sentinel-As-Code, Copyright 2025-2026 noodlemctwoodle,
+licensed under the Apache License 2.0 (LICENSES/Apache-2.0.txt):
+
+  * scripts/Test-KqlSyntax.ps1 - adapted from its kql-validate workflow job
+  * lab/comparisons/password-spray/defender-spray-then-success.kql - copied query
+
+Third-party public-domain queries (The Unlicense), by David Alonso
+(https://github.com/davidalonsod/Dalonso-Security-Repo):
+
+  * lab/comparisons/password-spray/single-ip-many-accounts.kql
+  * lab/comparisons/password-spray/slow-and-low.kql
+
+The dependency check, deployment and drift code in src/sentinel_dac follow ideas
+from Sentinel-As-Code but were written independently.

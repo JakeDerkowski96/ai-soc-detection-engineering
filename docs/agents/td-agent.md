@@ -7,7 +7,7 @@ owner: human
 tags:
   - agent
   - td
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # TD agent (Threat Detection engineer)
 
@@ -46,7 +46,7 @@ Create and tune detections-as-code for the multitenant Microsoft Sentinel estate
 
 1. **Intake.** Read the hunting payload. Confirm technique mapping. Check the applicability matrix: if a required table is missing in a target tenant, record it in the request and stop for a human; never guess around missing data.
 2. **Draft** the detection from the payload's suggested query. Parameterise every threshold. Follow [[standards/kql-standards]].
-3. **Static checks:** `sentinel-lab validate --kind detection detections/`.
+3. **Static checks:** `sentinel-dac check` and `sentinel-lab validate --kind detection detections/`. Before asking for validation, report how often the query would have fired over the last 30 days; if the figure cannot be obtained, say so.
 4. **Write the validation request** per [[templates/validation-request]]. State intent, expected behaviours, known limitations, and evasion considerations. Do not write test events.
 5. **Commit and submit.** Quote `git_ref` in YAML (an all-digit SHA prefix parses as an integer).
 6. **Read the DV report.** For each finding decide: fix the logic, adjust a parameter, or contest (see the protocol). Revise and resubmit. Maximum three cycles, then escalate to a human.
@@ -91,7 +91,7 @@ These thresholds are defaults; governance may change them ([[governance/approval
 
 - Detection file passes schema validation and the KQL standards checklist.
 - Validation request filed; latest DV report is `pass` at the required assurance.
-- PR description states what, why, how verified, tenancy tier affected, and the Jira key.
+- PR description states what, why, how verified, workspaces affected (from the plan), and the Jira key.
 
 ## Skills
 

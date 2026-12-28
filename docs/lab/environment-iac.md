@@ -7,7 +7,7 @@ owner: human
 tags:
   - lab
   - iac
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Sandbox environment (IaC)
 
@@ -31,7 +31,7 @@ Two aliases exist so the lab can exercise cross-workspace behaviour and tenant-s
 1. Create a dedicated sandbox subscription or resource group (never production).
 2. Set `LAB_INGEST_PRINCIPAL_ID` to the object ID of the principal that will run the lab (the OIDC app in Actions). Leave empty to skip role assignments.
 3. Run `az deployment group what-if` and read it. Then `az deployment group create`. Or use the `infra-whatif` and `infra-deploy` workflows (apply sits behind an approval environment).
-4. Read the outputs with `az deployment group show` (workspace ID, ingestion endpoint, DCR immutable ID) and set them as the `LAB_*` environment variables. Do not commit them.
+4. Read the outputs with `az deployment group show` (workspace ID, ingestion endpoint, DCR immutable ID) and set them as the `LAB_*` environment secrets. Do not commit them.
 
 ## Required permissions
 

@@ -1,0 +1,36 @@
+id: DET-0002
+name: Emergency access account signed in successfully
+version: 0.1.0
+type: scheduled
+status: draft
+severity: high
+description: >
+  Successful interactive sign-in by an identity on the emergency access
+  watchlist. Confirm authorisation against the emergency access log. An
+  authorised drill is an intended match.
+tactics:
+  - InitialAccess
+techniques:
+  - T1078.004
+schedule:
+  query_frequency: PT5M
+  query_period: PT5M
+trigger:
+  operator: GreaterThan
+  threshold: 0
+entity_mappings:
+  - entity_type: Account
+    identifiers:
+      - identifier: AadUserId
+        column_name: UserId
+      - identifier: AadTenantId
+        column_name: AADTenantId
+  - entity_type: IP
+    identifiers:
+      - identifier: Address
+        column_name: IPAddress
+owner: human
+validation:
+  assurance: standard
+references:
+  - https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/security-emergency-access

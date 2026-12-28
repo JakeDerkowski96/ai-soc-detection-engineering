@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/meta.schema.json",
+  "title": "Detection metadata: prerequisites and targeting",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requires", "deployment"],
+  "properties": {
+    "requires": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tables"],
+      "properties": {
+        "tables": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name"],
+            "properties": {
+              "name": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$" },
+              "columns": { "type": "array", "items": { "type": "string" } },
+              "freshness_days": { "type": "integer", "minimum": 1, "maximum": 90 }
+            }
+          }
+        },
+        "watchlists": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["alias"],
+            "properties": {
+              "alias": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" },
+              "search_key": { "type": "string" },
+              "allow_empty": { "type": "boolean" }
+            }
+          }
+        },
+        "functions": { "type": "array", "items": { "type": "string" } },
+        "workspace_tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "deployment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {
+        "mode": { "enum": ["auto", "explicit"] },
+        "include": { "type": "array", "items": { "type": "string" } },
+        "exclude": { "type": "array", "items": { "type": "string" } },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["reason"],
+            "properties": {
+              "reason": { "type": "string", "minLength": 10 },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": { "type": ["string", "number", "boolean"] }
+              },
+              "severity": { "enum": ["informational", "low", "medium", "high"] },
+              "enabled": { "type": "boolean" }
+            }
+          }
+        }
+      },
+      "if": { "properties": { "mode": { "const": "explicit" } } },
+      "then": { "required": ["include"] }
+    }
+  }
+}

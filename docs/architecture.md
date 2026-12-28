@@ -6,7 +6,7 @@ status: draft
 owner: human
 tags:
   - architecture
-updated: 2026-12-07
+updated: 2026-12-28
 ---
 # Architecture
 
@@ -41,7 +41,7 @@ flowchart TB
 |---|---|
 | `docs/` | Obsidian vault: the shared knowledge base |
 | `skills/` | Packaged agent skills (shared, TD, DV) |
-| `detections/` | Detections as code, by tier |
+| `detections/` | Detections as code, by rule type |
 | `queues/` | New-detection hunting payloads |
 | `lab/` | Table catalog, scenarios, validation reports |
 | `src/sentinel_lab/` | Lab code (Python) |

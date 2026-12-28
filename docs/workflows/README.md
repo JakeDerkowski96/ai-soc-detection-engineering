@@ -7,7 +7,7 @@ owner: human
 tags:
   - workflows
   - ci
-updated: 2026-12-09
+updated: 2026-12-28
 ---
 # GitHub Actions workflows
 
@@ -16,6 +16,7 @@ Six workflows live in `.github/workflows/`. Each has its own note in this folder
 | Workflow | Runs when | Does what | Touches Azure? | Gate |
 |---|---|---|---|---|
 | [[workflows/validate\|validate]] | Every PR to `main`, and every push to `main` | Lint, types, security scan, tests, schema checks, docs index check, site build, Bicep lint, secret scan | No | Required check |
+| [[workflows/deploy-detections\|deploy-detections, drift-detect]] | Push to `main`, daily, or by hand | Plans, deploys after approval, reports drift |
 | [[workflows/lab-validation\|lab-validation]] | PR touching `detections/`, `lab/scenarios/`, `lab/tables/`, `src/`; or by hand | Runs every scenario for the changed detections against the **sandbox** workspace; fails unless the verdict is `pass` | Yes (OIDC) | Required for detection changes |
 | [[workflows/infra-whatif\|infra-whatif]] | PR touching `infra/` or `lab/tables/` | Shows what the Bicep would change in the sandbox | Yes (OIDC, read) | Advisory; a human reads it |
 | [[workflows/infra-deploy\|infra-deploy]] | By hand only | Plans, waits for approval, then deploys the sandbox Bicep | Yes (OIDC, write) | Approval environment |
@@ -46,7 +47,7 @@ flowchart TD
 
 ## Identities and environments
 
-No workflow stores an Azure secret. Azure access is OIDC federation through `azure/login`, and the values live as **environment variables** (not secrets, and not committed).
+No workflow stores an Azure client secret. Azure access is OIDC federation through `azure/login`, and the values live as **environment secrets** (masked in logs, never committed).
 
 | Environment | Used by | Intended identity and rights | Protection |
 |---|---|---|---|
@@ -54,7 +55,7 @@ No workflow stores an Azure secret. Azure access is OIDC federation through `azu
 | `lab-sandbox-deploy` | `infra-deploy` (apply job) | Contributor on the sandbox resource group, plus User Access Administrator when `LAB_INGEST_PRINCIPAL_ID` is set | Required reviewers: the approval gate |
 | `github-pages` | `pages` (deploy job) | None (GitHub-managed) | n/a |
 
-Variables the Azure-facing workflows read: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
+Secrets the Azure-facing workflows read: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
 
 ## Status checks to require in branch protection
 

@@ -13,7 +13,7 @@
 ## Detection changes (delete if not applicable)
 - Detection ID(s):
 - Validation report(s) under `lab/reports/validation/`:
-- Tenancy tier affected: global / tenant-class / tenant-specific
+- Workspaces affected, or `meta.yml` requirements changed:
 - Linked Jira item(s):
 
 ## Checklist

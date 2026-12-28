@@ -282,6 +282,41 @@ def assert_query_safe(query: str, allowed_tables: Collection[str]) -> None:
         )
 
 
+def table_references(query: str) -> set[str]:
+    """Return the tables a query reads, using the same position rules as the safety check.
+
+    ``let`` names and literals are excluded. Saved functions called without
+    parentheses look like tables and are returned too.
+
+    Args:
+        query: The KQL text.
+
+    Returns:
+        Names found at pipeline source positions.
+
+    Raises:
+        SafetyError: If the query cannot be tokenised or its brackets do not balance.
+    """
+    tokens = _tokenize(query)
+    match = _match_brackets(tokens)
+    let_names = {
+        tokens[i + 1].text
+        for i, tok in enumerate(tokens[:-1])
+        if tok.kind == "ident" and tok.low == "let"
+    }
+    found: set[str] = set()
+    for i, tok in enumerate(tokens):
+        if tok.kind != "ident" or tok.text in let_names or tok.low in _LITERALS:
+            continue
+        prev = tokens[i - 1] if i else None
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else None
+        followed_ok = nxt is None or nxt.low in _SOURCE_FOLLOWERS
+        subquery = prev is not None and prev.text == "(" and nxt is not None and nxt.text == "|"
+        if (followed_ok and _source_position(tokens, i, match)) or subquery:
+            found.add(tok.text)
+    return found
+
+
 def assert_row_cap(rows: Sized, max_rows: int = MAX_RESULT_ROWS) -> None:
     """Refuse a result large enough that it may be truncated or meaningless.
 

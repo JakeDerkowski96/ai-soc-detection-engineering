@@ -1,0 +1,11 @@
+requires:
+  tables:
+    - name: SigninLogs
+      columns: [TimeGenerated, Id, UserId, AADTenantId, IPAddress, IsInteractive, ResultType]
+      freshness_days: 3
+  watchlists:
+    # An empty or missing list would make the rule silently match nothing.
+    - alias: EmergencyAccounts
+      search_key: ObjectId
+deployment:
+  mode: auto

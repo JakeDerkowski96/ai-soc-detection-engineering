@@ -8,11 +8,11 @@
 # Credentials: none stored. azure/login uses OIDC federation to an Entra app whose
 # object ID has Monitoring Metrics Publisher (lab DCR) and Log Analytics Reader (lab
 # workspace) only. Configure the `lab-sandbox` environment with required reviewers
-# and these environment VARIABLES (not committed anywhere): AZURE_CLIENT_ID,
+# and these environment SECRETS (secrets, so public run logs mask them): AZURE_CLIENT_ID,
 # AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, LAB_SANDBOX_WORKSPACE_IDS, LAB_WORKSPACE_ID,
 # LAB_DCE_ENDPOINT, LAB_DCR_IMMUTABLE_ID.
 #
-# Limitation: environment variables are not exposed to PRs from forks, so this gate
+# Limitation: environment secrets are not exposed to PRs from forks, so this gate
 # only works for branches in this repository (which is the intended workflow).
 name: lab-validation
 
@@ -47,10 +47,10 @@ jobs:
     timeout-minutes: 90
     environment: lab-sandbox
     env:
-      LAB_SANDBOX_WORKSPACE_IDS: ${{ vars.LAB_SANDBOX_WORKSPACE_IDS }}
-      LAB_WORKSPACE_ID: ${{ vars.LAB_WORKSPACE_ID }}
-      LAB_DCE_ENDPOINT: ${{ vars.LAB_DCE_ENDPOINT }}
-      LAB_DCR_IMMUTABLE_ID: ${{ vars.LAB_DCR_IMMUTABLE_ID }}
+      LAB_SANDBOX_WORKSPACE_IDS: ${{ secrets.LAB_SANDBOX_WORKSPACE_IDS }}
+      LAB_WORKSPACE_ID: ${{ secrets.LAB_WORKSPACE_ID }}
+      LAB_DCE_ENDPOINT: ${{ secrets.LAB_DCE_ENDPOINT }}
+      LAB_DCR_IMMUTABLE_ID: ${{ secrets.LAB_DCR_IMMUTABLE_ID }}
     steps:
       - uses: actions/checkout@v4 # TODO(pin)
         with:
@@ -62,9 +62,9 @@ jobs:
       - run: pip install -e .
       - uses: azure/login@v2 # TODO(pin)
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - name: Select detections
         id: select
@@ -76,12 +76,22 @@ jobs:
           if [ -n "${INPUT_DETECTION:-}" ]; then
             printf '%s\n' "$INPUT_DETECTION" > selected.txt
           elif [ "${GITHUB_EVENT_NAME}" = "pull_request" ]; then
-            git diff --name-only "origin/${BASE_REF}...HEAD" -- 'detections/**/*.yaml' > selected.txt || true
+            # A rule is a folder: reduce changed files to detections/<type>/<folder>.
+            git diff --name-only "origin/${BASE_REF}...HEAD" -- detections/ \
+              | cut -d/ -f1-3 | sort -u \
+              | while read -r dir; do
+                  if [ -f "$dir/rule.yml" ]; then echo "$dir"; fi
+                done > selected.txt
           fi
           # No detection changed (e.g. only a scenario or the runner changed): re-validate
           # everything, because a changed test can change any detection's verdict.
           if [ ! -s selected.txt ]; then
-            find detections -name '*.yaml' | sort > selected.txt
+            # Only rules that have scenarios; a draft with none has nothing to run.
+            find detections -name rule.yml -printf '%h\n' | sort \
+              | while read -r dir; do
+                  id=$(awk '/^id:/ {print $2; exit}' "$dir/rule.yml")
+                  if grep -rqw "$id" lab/scenarios; then echo "$dir"; fi
+                done > selected.txt
           fi
           echo "Detections to validate:" && cat selected.txt
 

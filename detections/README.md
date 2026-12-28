@@ -1,11 +1,20 @@
 # detections/
 
-Detections as code: one YAML file per analytics rule, validated against `schemas/detection.schema.json`. Owned by the TD agent; every change needs a passing DV report and a human approval.
+Detections as code, organised by **rule type**. Where a rule deploys is not
+encoded in its path; its `meta.yml` states what a workspace needs.
 
-| Folder | Tier | Applies to |
-|---|---|---|
-| `global/` | global | Every tenant that has the required data |
-| `tenant-class/` | tenant-class | Tenants sharing a trait |
-| `tenant-specific/` | tenant-specific | One or a few named tenants |
+```text
+detections/<type>/DET-NNNN-<slug>/
+  rule.yml    severity, schedule, entities, parameters  (schemas/detection.schema.json)
+  query.kql   the KQL
+  meta.yml    prerequisites and targeting               (schemas/meta.schema.json)
+```
 
-File name: `DET-NNNN-<kebab-slug>.yaml`; the folder must match `tenancy.tier`. Rules: `docs/standards/detection-as-code.md`, `docs/multitenancy/content-tiers.md`. Validate with `sentinel-lab validate --kind detection detections/`.
+| Type folder | Deployed by `sentinel-dac` |
+|---|---|
+| `scheduled/` | yes |
+| `nrt/` | yes |
+| `hunting/` | not yet |
+| `defender/` | not yet |
+
+Check with `sentinel-dac check`. See [detection deployment](../docs/detection-deployment.md).

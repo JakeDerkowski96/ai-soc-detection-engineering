@@ -1,43 +1,45 @@
 ---
-title: "Content tiers"
-description: "Global, tenant-class, and tenant-specific detections; precedence; and tuning through overrides instead of forks."
+title: "Targeting and overrides"
+description: "How meta.yml decides where a rule deploys, and how to tune per workspace without forking."
 type: standard
 status: draft
 owner: human
 tags:
   - multitenancy
   - standard
-updated: 2026-12-07
+updated: 2026-12-28
 ---
-# Content tiers
+# Targeting and overrides
 
-## Tiers
+A rule's path says what it **is**. Its `meta.yml` says what it **needs** and, through overrides, how it differs per workspace ([[decisions/0006-rule-type-layout-and-requirement-based-targeting]]).
 
-| Tier | Applies to | Example | Where it lives |
-|---|---|---|---|
-| `global` | Every tenant that has the required data | Password spray then success | `detections/global/` |
-| `tenant-class` | Tenants sharing a trait (compliance regime, licensing, workload) | Detection relying on a licensed feature | `detections/tenant-class/` |
-| `tenant-specific` | One or a few named tenants | Detection of a tenant's bespoke application | `detections/tenant-specific/` |
-
-The tier is declared in the detection's `tenancy` block and must match the folder.
-
-## Precedence
-
-When more than one definition could apply to a tenant: tenant-specific over tenant-class over global. A tenant-specific rule *replaces* the broader rule for that tenant only if it declares `replaces: <DET-ID>`; otherwise both run.
-
-## Tuning without forking
-
-A rule is tuned by changing **parameters** (thresholds, windows) and **watchlists** (allowlists, scope lists), never by copying the rule per tenant.
+```yaml
+requires:
+  tables:
+    - name: SigninLogs
+      columns: [UserPrincipalName, IPAddress, ResultType]
+      freshness_days: 3          # default 7
+  watchlists:
+    - alias: EmergencyAccounts
+      search_key: ObjectId       # empty lists block unless allow_empty: true
+  functions: [_Im_Authentication]
+  workspace_tags: [regulated]    # replaces tenant classes
+deployment:
+  mode: auto                     # or explicit, with include: [alias]
+  exclude: [fabrikam]
+  overrides:
+    contoso:
+      reason: Shared egress address inflates distinct-user counts.
+      parameters:
+        failedUserThreshold: 40
+```
 
 | Need | Mechanism |
 |---|---|
-| Different threshold for one tenant | Tenant override of the parameter |
-| Same for a class | Tenant-class override |
-| Exclude known benign entities | Per-tenant watchlist referenced by the query |
-| Genuinely different logic | A new tenant-specific detection, with a stated reason |
+| Different threshold in one workspace | `overrides.<alias>.parameters` |
+| Disable or re-grade in one workspace | `overrides.<alias>.enabled` / `severity` |
+| Only a class of workspaces | `requires.workspace_tags` |
+| Known benign entities | A watchlist the query reads |
+| Genuinely different logic | A new detection with `mode: explicit` |
 
-Overrides are data with the same review and validation as code. The DV agent validates each distinct override value that is in use, because a threshold change is a behaviour change.
-
-## Cross-tenant learning
-
-Because tenants overlap, the TD agent compares false-positive patterns across tenants before choosing a scope ([[agents/td-agent#Decision table: tuning scope|decision table]]). Three or more tenants showing the same pattern is a signal for a global change.
+Every override needs a `reason`. A parameter override rewrites the matching `let name = ...;` line, so each parameter must have exactly one. An override is a behaviour change: validate each value in use.

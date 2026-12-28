@@ -9,4 +9,4 @@ The lab's sandbox tables are defined in `lab/tables/*.json` (logical name, sandb
 
 - Check the catalog before writing a scenario. If a table is missing, do not substitute another; propose a new catalog file (DV) or request it (TD) and stop.
 - Reserved sandbox columns: `LabRunId`, `LabScenarioId`, `LabStepId`, `LabRole`, `TimeGenerated`. Authors cannot set them.
-- Whether a tenant ingests a table is in `docs/multitenancy/applicability-matrix.md`.
+- Whether a workspace has a table is checked by `sentinel-dac plan` (see `docs/detection-deployment.md`).
