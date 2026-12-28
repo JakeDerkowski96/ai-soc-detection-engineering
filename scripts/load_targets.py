@@ -23,6 +23,9 @@ MASKED = ("subscription_id", "resource_group", "workspace_name", "workspace_id")
 def main() -> int:
     """Entry point; returns a process exit code."""
     raw = os.environ.get("SENTINEL_TARGETS", "").strip()
+    # An untouched placeholder counts as not configured, so scheduled runs stay green.
+    if "REPLACE_ME" in raw:
+        raw = ""
     configured = "true" if raw else "false"
     if raw:
         try:
@@ -39,7 +42,7 @@ def main() -> int:
         handle.write(f"configured={configured}\n")
     if not raw:
         with Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as handle:
-            handle.write("## Not configured\n\nNo SENTINEL_TARGETS secret, so nothing was run.\n")
+            handle.write("## Not configured\n\nSENTINEL_TARGETS is unset or a placeholder.\n")
     return 0
 
 

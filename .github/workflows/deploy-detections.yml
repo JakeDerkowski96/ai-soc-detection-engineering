@@ -1,12 +1,12 @@
 # Plan which rules each workspace qualifies for, then deploy after approval.
 #
 # Setup (docs/detection-deployment.md). Two GitHub environments, each with its own
-# Entra app using OIDC federation and variables AZURE_CLIENT_ID, AZURE_TENANT_ID,
-# AZURE_SUBSCRIPTION_ID, plus the secret SENTINEL_TARGETS (the targets YAML):
+# Entra app using OIDC federation and secrets AZURE_CLIENT_ID, AZURE_TENANT_ID,
+# AZURE_SUBSCRIPTION_ID, SENTINEL_TARGETS (the targets YAML):
 #   sentinel-read   - Microsoft Sentinel Reader on each workspace resource group
 #   sentinel-deploy - Microsoft Sentinel Contributor; REQUIRED REVIEWERS on
 #
-# Without SENTINEL_TARGETS the run reports "not configured" and succeeds.
+# Without SENTINEL_TARGETS (or while it still says REPLACE_ME) the run reports "not configured" and succeeds.
 # This repository is public: summaries and artifacts show rule ids, workspace
 # aliases and reasons, so use aliases that identify nobody.
 name: deploy-detections
@@ -51,9 +51,9 @@ jobs:
       - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         if: steps.targets.outputs.configured == 'true'
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Inventory and plan
         id: plan
         if: steps.targets.outputs.configured == 'true'
@@ -100,9 +100,9 @@ jobs:
           name: deployment-plan
       - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: Deploy the approved plan
         run: sentinel-dac deploy --targets "$RUNNER_TEMP/targets.yml" --plan plan.json
 

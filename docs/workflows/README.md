@@ -7,7 +7,7 @@ owner: human
 tags:
   - workflows
   - ci
-updated: 2026-12-09
+updated: 2026-12-28
 ---
 # GitHub Actions workflows
 
@@ -47,7 +47,7 @@ flowchart TD
 
 ## Identities and environments
 
-No workflow stores an Azure secret. Azure access is OIDC federation through `azure/login`, and the values live as **environment variables** (not secrets, and not committed).
+No workflow stores an Azure client secret. Azure access is OIDC federation through `azure/login`, and the values live as **environment secrets** (masked in logs, never committed).
 
 | Environment | Used by | Intended identity and rights | Protection |
 |---|---|---|---|
@@ -55,7 +55,7 @@ No workflow stores an Azure secret. Azure access is OIDC federation through `azu
 | `lab-sandbox-deploy` | `infra-deploy` (apply job) | Contributor on the sandbox resource group, plus User Access Administrator when `LAB_INGEST_PRINCIPAL_ID` is set | Required reviewers: the approval gate |
 | `github-pages` | `pages` (deploy job) | None (GitHub-managed) | n/a |
 
-Variables the Azure-facing workflows read: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
+Secrets the Azure-facing workflows read: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `LAB_RESOURCE_GROUP`, `LAB_INGEST_PRINCIPAL_ID`, `LAB_SANDBOX_WORKSPACE_IDS`, `LAB_WORKSPACE_ID`, `LAB_DCE_ENDPOINT`, `LAB_DCR_IMMUTABLE_ID`. Meanings: [[configuration]].
 
 ## Status checks to require in branch protection
 

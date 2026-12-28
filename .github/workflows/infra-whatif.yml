@@ -5,8 +5,8 @@
 # the run summary ONLY when the repository is private; otherwise just change counts.
 #
 # Required permissions of the OIDC principal: Reader on the sandbox resource group
-# is sufficient for what-if; see infra/README.md. Environment variables (not
-# committed): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
+# is sufficient for what-if; see infra/README.md. Environment secrets (masked
+# in public logs): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID,
 # LAB_RESOURCE_GROUP, LAB_INGEST_PRINCIPAL_ID.
 name: infra-whatif
 
@@ -31,17 +31,17 @@ jobs:
     timeout-minutes: 15
     environment: lab-sandbox
     env:
-      LAB_INGEST_PRINCIPAL_ID: ${{ vars.LAB_INGEST_PRINCIPAL_ID }}
+      LAB_INGEST_PRINCIPAL_ID: ${{ secrets.LAB_INGEST_PRINCIPAL_ID }}
     steps:
       - uses: actions/checkout@v4 # TODO(pin)
       - uses: azure/login@v2 # TODO(pin)
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
       - name: What-if
         env:
-          RG: ${{ vars.LAB_RESOURCE_GROUP }}
+          RG: ${{ secrets.LAB_RESOURCE_GROUP }}
           IS_PRIVATE: ${{ github.event.repository.private }}
         run: |
           set -euo pipefail

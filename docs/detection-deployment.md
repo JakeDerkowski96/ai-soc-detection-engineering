@@ -23,7 +23,7 @@ updated: 2026-12-28
 
 1. Create two Entra apps with GitHub OIDC federation, one per environment, and assign the roles above.
 2. Create environments `sentinel-read` and `sentinel-deploy`; add required reviewers to `sentinel-deploy`.
-3. In each, set variables `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and the secret `SENTINEL_TARGETS` (see `examples/targets.example.yaml`).
+3. In each, set the secrets `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` and `SENTINEL_TARGETS` (see `examples/targets.example.yaml`). Same names, different values per environment. While `SENTINEL_TARGETS` contains `REPLACE_ME`, runs report "not configured" and succeed.
 
 The repository is public, so plans and summaries are too. Use aliases that identify nobody.
 
