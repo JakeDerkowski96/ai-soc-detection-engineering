@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4 # TODO(pin): replace tag with commit SHA
+      - uses: actions/checkout@v7 # TODO(pin): replace tag with commit SHA
       - uses: actions/setup-python@v5 # TODO(pin)
         with:
           python-version: "3.13"
@@ -80,7 +80,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/checkout@v7 # TODO(pin)
       - uses: actions/setup-python@v5 # TODO(pin)
         with:
           python-version: "3.13"
@@ -135,7 +135,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/checkout@v7 # TODO(pin)
       - id: bicep
         run: |
           az bicep build --file infra/main.bicep --stdout > /dev/null
@@ -171,7 +171,7 @@ jobs:
       KUSTO_VERSION: "12.4.1"
       KUSTO_SHA256: "154c176ac9c1c4ae9cf0bc53b74354c9d35798ff587f81fe6e0005028a0a1961"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Fetch the Kusto parser (version and hash pinned)
         run: |
           set -euo pipefail
@@ -195,7 +195,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/checkout@v7 # TODO(pin)
         with:
           fetch-depth: 0
       # Free for personal accounts; organizations need a GITHUB license key.

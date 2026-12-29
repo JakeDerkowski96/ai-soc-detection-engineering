@@ -33,7 +33,7 @@ jobs:
     env:
       LAB_INGEST_PRINCIPAL_ID: ${{ secrets.LAB_INGEST_PRINCIPAL_ID }}
     steps:
-      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/checkout@v7 # TODO(pin)
       - uses: azure/login@v3 # TODO(pin)
         with:
           client-id: ${{ secrets.AZURE_CLIENT_ID }}
