@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7 # TODO(pin)
-      - uses: actions/setup-python@v5 # TODO(pin)
+      - uses: actions/setup-python@v7 # TODO(pin)
         with:
           python-version: "3.13"
           cache: pip
