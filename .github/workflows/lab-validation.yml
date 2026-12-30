@@ -55,7 +55,7 @@ jobs:
       - uses: actions/checkout@v7 # TODO(pin)
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5 # TODO(pin)
+      - uses: actions/setup-python@v7 # TODO(pin)
         with:
           python-version: "3.13"
           cache: pip
