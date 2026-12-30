@@ -52,7 +52,7 @@ jobs:
       LAB_DCE_ENDPOINT: ${{ secrets.LAB_DCE_ENDPOINT }}
       LAB_DCR_IMMUTABLE_ID: ${{ secrets.LAB_DCR_IMMUTABLE_ID }}
     steps:
-      - uses: actions/checkout@v4 # TODO(pin)
+      - uses: actions/checkout@v7 # TODO(pin)
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5 # TODO(pin)
